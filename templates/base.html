@@ -52,6 +52,7 @@
       </a>
       <a href="{{ url_for('admin_dashboard') }}" class="text-light text-decoration-none hover-text-cyan d-none d-md-inline">Dashboard</a>
       <a href="{{ url_for('admin_projects') }}" class="text-light text-decoration-none hover-text-cyan d-none d-md-inline">Projects</a>
+      <a href="{{ url_for('admin_assistant') }}" class="text-light text-decoration-none hover-text-cyan d-none d-md-inline"><i class="bi bi-robot me-1 text-cyan"></i>AI Chats</a>
       <a href="{{ url_for('admin_logout') }}" class="text-danger text-decoration-none fw-semibold"><i class="bi bi-box-arrow-right me-1"></i>Logout</a>
     </div>
   </div>
@@ -188,6 +189,93 @@
     </div>
   </div>
 
+  <!-- Floating AI Website Assistant Widget -->
+  <div id="amAiWidgetRoot">
+    <!-- Launcher Button (Positioned neatly above WhatsApp button) -->
+    <button type="button" id="amAiLauncherBtn" class="ai-assistant-launcher" aria-label="Open AM Developers AI Assistant" title="Ask AM AI Assistant">
+      <span class="ai-launcher-badge">AI Help</span>
+      <i class="bi bi-robot"></i>
+    </button>
+
+    <!-- Chat Drawer Panel -->
+    <div id="amAiPanel" class="ai-assistant-panel d-none" role="dialog" aria-label="AM Developers AI Assistant">
+      <!-- Header -->
+      <div class="ai-panel-header">
+        <div class="d-flex align-items-center gap-2">
+          <div class="ai-avatar-circle">
+            <i class="bi bi-stars"></i>
+          </div>
+          <div>
+            <div class="text-white fw-bold lh-sm" style="font-size: 0.95rem;">AM AI Assistant</div>
+            <div class="d-flex align-items-center gap-1" style="font-size: 0.72rem;">
+              <span class="sync-beacon"></span>
+              <span class="text-cyan" id="amAiEngineLabel">Online • Instant Help</span>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-1">
+          <button type="button" id="amAiVoiceOutBtn" class="ai-icon-btn" title="Toggle Spoken Replies">
+            <i class="bi bi-volume-mute-fill"></i>
+          </button>
+          <button type="button" id="amAiLeadToggleBtn" class="ai-icon-btn" title="Request Quick Callback">
+            <i class="bi bi-telephone-plus-fill"></i>
+          </button>
+          <button type="button" id="amAiResetBtn" class="ai-icon-btn" title="Start New Chat">
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+          <button type="button" id="amAiCloseBtn" class="ai-icon-btn" title="Close Assistant">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Quick Callback / Lead Capture Drawer -->
+      <div id="amAiLeadDrawer" class="ai-lead-drawer d-none">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small fw-bold text-cyan"><i class="bi bi-lightning-charge-fill me-1"></i>Request Instant Callback</span>
+          <button type="button" id="amAiLeadCloseBtn" class="btn-close btn-close-white" style="font-size: 0.65rem;" aria-label="Close form"></button>
+        </div>
+        <form id="amAiLeadForm" class="d-flex flex-column gap-2">
+          <input type="text" id="amAiLeadName" class="form-control form-control-sm form-control-custom" placeholder="Your Full Name *" required>
+          <div class="row g-2">
+            <div class="col-6">
+              <input type="tel" id="amAiLeadPhone" class="form-control form-control-sm form-control-custom" placeholder="Phone / WhatsApp *" required>
+            </div>
+            <div class="col-6">
+              <input type="email" id="amAiLeadEmail" class="form-control form-control-sm form-control-custom" placeholder="Email (optional)">
+            </div>
+          </div>
+          <select id="amAiLeadService" class="form-select form-select-sm form-select-custom">
+            <option value="Starter Package (₹2,999)">Starter Website (₹2,999)</option>
+            <option value="Growth / Pro Website (₹5,499)" selected>Growth / Pro Website (₹5,499)</option>
+            <option value="E-Commerce Store (₹9,999)">E-Commerce Store (₹9,999)</option>
+            <option value="Custom Web Application (₹12,999+)">Custom Web App (₹12,999+)</option>
+          </select>
+          <button type="submit" class="btn btn-gradient btn-sm w-100 justify-content-center py-2">
+            <i class="bi bi-send-check-fill me-1"></i> Book Callback Now
+          </button>
+        </form>
+      </div>
+
+      <!-- Messages Feed -->
+      <div id="amAiMessages" class="ai-messages-feed"></div>
+
+      <!-- Quick Replies Bar -->
+      <div id="amAiQuickReplies" class="ai-quick-replies"></div>
+
+      <!-- Input Composer -->
+      <form id="amAiForm" class="ai-composer">
+        <button type="button" id="amAiMicBtn" class="ai-mic-btn d-none" title="Speak your question">
+          <i class="bi bi-mic-fill"></i>
+        </button>
+        <input type="text" id="amAiInput" class="ai-composer-input" placeholder="Ask about pricing, quotes, portfolio..." autocomplete="off" maxlength="1000">
+        <button type="submit" id="amAiSendBtn" class="ai-send-btn" title="Send message">
+          <i class="bi bi-send-fill"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- Floating WhatsApp Floating Button -->
   <a href="#whatsAppSelectorModal" data-bs-toggle="modal" class="floating-whatsapp-btn" title="Chat on WhatsApp">
     <div class="whatsapp-pulse-ring"></div>
@@ -285,6 +373,7 @@
   
   <!-- Custom JS -->
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/assistant.js') }}"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

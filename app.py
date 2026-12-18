@@ -1,4 +1,6 @@
 import os
+import json
+import uuid
 from functools import wraps
 from flask import (
     Flask, render_template, request, redirect,
@@ -7,6 +9,7 @@ from flask import (
 from dotenv import load_dotenv
 import database
 import email_service
+import assistant_service
 
 # Load environment variables from .env
 load_dotenv()
@@ -15,12 +18,8 @@ app = Flask(__name__)
 app.config['TEMPLATES_AUTO_RELOAD'] = True
 app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'amdevelopers_super_secret_key_2026')
 
-# Initialize SQLite database on startup
+# Initialize SQL Server database & tables on startup
 database.init_db()
-
-# Admin credentials
-ADMIN_USERNAME = os.environ.get('ADMIN_USER', 'admin')
-ADMIN_PASSWORD = os.environ.get('ADMIN_PASS', 'amdevs@2026')
 
 def login_required(f):
     @wraps(f)
@@ -216,12 +215,16 @@ def admin_login():
         return redirect(next_url or url_for('admin_dashboard'))
 
     if request.method == 'POST':
-        username = request.form.get('username')
-        password = request.form.get('password')
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '')
 
-        if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
+        admin = database.verify_admin_credentials(username, password)
+        if admin:
             session['admin_logged_in'] = True
-            session['admin_user'] = username
+            session['admin_id'] = admin['id']
+            session['admin_user'] = admin['username']
+            session['admin_name'] = admin.get('full_name') or admin['username']
+            session['admin_role'] = admin.get('role', 'admin')
             flash('Logged in successfully to AM Developers Admin Console.', 'success')
             if next_url and next_url.startswith('/'):
                 return redirect(next_url)
@@ -299,10 +302,7 @@ def admin_send_message(inquiry_id):
 
     # Update recipient email in inquiry record if previously blank
     if not inquiry['email'] and recipient_email:
-        conn = database.get_db_connection()
-        conn.execute('UPDATE inquiries SET email = ? WHERE id = ?', (recipient_email, inquiry_id))
-        conn.commit()
-        conn.close()
+        database.update_inquiry_email(inquiry_id, recipient_email)
         inquiry = database.get_inquiry(inquiry_id)
 
     # Send the email via email service safely
@@ -408,6 +408,232 @@ def admin_delete_project(project_id):
     database.delete_project(project_id)
     flash(f'Project #{project_id} deleted successfully.', 'info')
     return redirect(url_for('admin_projects'))
+
+
+# ==========================================
+# AI WEBSITE ASSISTANT API & ADMIN CONSOLE
+# ==========================================
+
+def _parse_json_field(raw_val, default):
+    if not raw_val:
+        return default
+    try:
+        return json.loads(raw_val)
+    except Exception:
+        return default
+
+
+@app.route('/api/assistant/history', methods=['GET'])
+def api_assistant_history():
+    session_token = (request.args.get('session_token') or '').strip()
+    page_context = (request.args.get('page_context') or '/').strip()
+
+    if not session_token:
+        session_token = uuid.uuid4().hex
+
+    sess = database.get_or_create_assistant_session(session_token, page_context=page_context)
+    rows = database.get_assistant_messages(sess['id'])
+
+    if not rows:
+        welcome = assistant_service.get_welcome_payload(page_context)
+        database.add_assistant_message(
+            session_id=sess['id'],
+            role='assistant',
+            content=welcome['reply'],
+            intent=welcome['intent'],
+            engine_mode=welcome['engine_mode'],
+            cards_json=json.dumps(welcome['cards']),
+            quick_replies_json=json.dumps(welcome['quick_replies']),
+        )
+        rows = database.get_assistant_messages(sess['id'])
+
+    messages = [
+        {
+            'id': r['id'],
+            'role': r['role'],
+            'content': r['content'],
+            'intent': r.get('intent'),
+            'engine_mode': r.get('engine_mode') or 'built-in',
+            'cards': _parse_json_field(r.get('cards_json'), []),
+            'quick_replies': _parse_json_field(r.get('quick_replies_json'), []),
+            'created_at': r.get('created_at'),
+        }
+        for r in rows
+    ]
+
+    return jsonify({
+        'status': 'success',
+        'session_token': sess['session_token'],
+        'engine_mode': assistant_service.get_active_ai_mode(),
+        'inquiry_id': sess.get('inquiry_id'),
+        'messages': messages,
+    })
+
+
+@app.route('/api/assistant/chat', methods=['POST'])
+def api_assistant_chat():
+    data = request.get_json(silent=True) or {}
+    message = (data.get('message') or '').strip()
+    session_token = (data.get('session_token') or '').strip() or uuid.uuid4().hex
+    page_context = (data.get('page_context') or '/').strip()
+
+    if not message:
+        return jsonify({'status': 'error', 'message': 'Message cannot be empty.'}), 400
+    if len(message) > 2000:
+        message = message[:2000]
+
+    sess = database.get_or_create_assistant_session(session_token, page_context=page_context)
+    result = assistant_service.generate_assistant_reply(sess, message, page_context=page_context)
+
+    return jsonify({
+        'status': 'success',
+        'session_token': sess['session_token'],
+        'reply': result['reply'],
+        'intent': result.get('intent', 'general'),
+        'engine_mode': result.get('engine_mode', 'built-in'),
+        'quick_replies': result.get('quick_replies', []),
+        'cards': result.get('cards', []),
+        'lead_created': result.get('lead_created'),
+    })
+
+
+@app.route('/api/assistant/reset', methods=['POST'])
+def api_assistant_reset():
+    data = request.get_json(silent=True) or {}
+    page_context = (data.get('page_context') or '/').strip()
+    new_token = uuid.uuid4().hex
+    sess = database.get_or_create_assistant_session(new_token, page_context=page_context)
+    welcome = assistant_service.get_welcome_payload(page_context)
+
+    database.add_assistant_message(
+        session_id=sess['id'],
+        role='assistant',
+        content=welcome['reply'],
+        intent=welcome['intent'],
+        engine_mode=welcome['engine_mode'],
+        cards_json=json.dumps(welcome['cards']),
+        quick_replies_json=json.dumps(welcome['quick_replies']),
+    )
+
+    return jsonify({
+        'status': 'success',
+        'session_token': new_token,
+        'engine_mode': welcome['engine_mode'],
+        'messages': [
+            {
+                'role': 'assistant',
+                'content': welcome['reply'],
+                'intent': welcome['intent'],
+                'engine_mode': welcome['engine_mode'],
+                'cards': welcome['cards'],
+                'quick_replies': welcome['quick_replies'],
+            }
+        ],
+    })
+
+
+@app.route('/api/assistant/submit-lead', methods=['POST'])
+def api_assistant_submit_lead():
+    data = request.get_json(silent=True) or {}
+    session_token = (data.get('session_token') or '').strip() or uuid.uuid4().hex
+    page_context = (data.get('page_context') or '/').strip()
+    name = (data.get('name') or '').strip()
+    phone = (data.get('phone') or '').strip()
+    email = (data.get('email') or '').strip()
+    service = (data.get('service') or 'Website Consultation').strip()
+    budget = (data.get('budget') or 'Flexible').strip()
+    notes = (data.get('notes') or 'Submitted via AM AI Website Assistant form').strip()
+
+    if not name or not phone:
+        return jsonify({'status': 'error', 'message': 'Please provide your name and phone number.'}), 400
+
+    sess = database.get_or_create_assistant_session(session_token, page_context=page_context)
+    inquiry_id = assistant_service.create_lead_from_chat(
+        session_row=sess,
+        name=name,
+        phone=phone,
+        email=email,
+        service=service,
+        budget=budget,
+        message=notes,
+    )
+
+    track_url = url_for('track_inquiry', inquiry_id=inquiry_id)
+    wa_url = assistant_service.build_whatsapp_url(
+        f"Hi AM Developers! I just submitted Inquiry #{inquiry_id} ({service}) via the website AI Assistant."
+    )
+    confirm_text = (
+        f"Thank you, **{name}**! 🎉 Your inquiry **#{inquiry_id}** has been saved.\n\n"
+        f"• **Service:** {service}\n"
+        f"• **Phone:** {phone}\n"
+        f"• **Response Time:** Typically under 10 minutes!"
+    )
+    cards = [
+        {
+            'type': 'inquiry_status',
+            'id': inquiry_id,
+            'name': name,
+            'service': service,
+            'budget': budget,
+            'status': 'New',
+            'message_count': 0,
+            'cta_label': f'Track Inquiry #{inquiry_id}',
+            'cta_url': track_url,
+            'wa_url': wa_url,
+        }
+    ]
+    quick_replies = ['📁 Show Portfolio', '💰 Pricing Packages', '🧮 Estimate Another Project']
+
+    database.add_assistant_message(
+        session_id=sess['id'],
+        role='assistant',
+        content=confirm_text,
+        intent='lead_created',
+        engine_mode=assistant_service.get_active_ai_mode(),
+        cards_json=json.dumps(cards),
+        quick_replies_json=json.dumps(quick_replies),
+    )
+
+    return jsonify({
+        'status': 'success',
+        'session_token': sess['session_token'],
+        'inquiry_id': inquiry_id,
+        'track_url': track_url,
+        'reply': confirm_text,
+        'cards': cards,
+        'quick_replies': quick_replies,
+    })
+
+
+@app.route('/admin/assistant')
+@login_required
+def admin_assistant():
+    sessions_list = database.get_all_assistant_sessions(limit=50)
+    assistant_stats = database.get_assistant_stats()
+    selected_id = request.args.get('session_id', type=int)
+
+    if not selected_id and sessions_list:
+        selected_id = sessions_list[0]['id']
+
+    selected_session = None
+    selected_messages = []
+    for s in sessions_list:
+        if s['id'] == selected_id:
+            selected_session = s
+            break
+    if selected_session:
+        selected_messages = database.get_assistant_messages(selected_session['id'])
+
+    return render_template(
+        'admin/assistant.html',
+        sessions=sessions_list,
+        selected_session=selected_session,
+        selected_messages=selected_messages,
+        assistant_stats=assistant_stats,
+        active_ai_mode=assistant_service.get_active_ai_mode(),
+        active_tab='assistant',
+    )
+
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))

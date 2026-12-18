@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}AI Website Assistant Logs | AM Developers Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom border-secondary border-opacity-25 gap-3">
+    <div>
+      <span class="badge-pill-cyan mb-1">AI CUSTOMER CONCIERGE</span>
+      <h2 class="text-white fw-bold mb-0">Website AI Assistant Logs</h2>
+    </div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <span class="badge {% if active_ai_mode == 'built-in' %}bg-info text-dark{% else %}bg-success{% endif %} px-3 py-2">
+        <i class="bi bi-cpu-fill me-1"></i>
+        Engine: {{ active_ai_mode|upper }}
+      </span>
+      <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-glow btn-sm">
+        <i class="bi bi-speedometer2 me-1"></i> Dashboard
+      </a>
+      <a href="{{ url_for('admin_inquiries') }}" class="btn btn-outline-glow btn-sm">
+        <i class="bi bi-inbox-fill me-1"></i> Inquiries
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="glass-card admin-stat-card">
+        <div class="admin-stat-icon bg-info bg-opacity-10 text-cyan">
+          <i class="bi bi-chat-square-text-fill"></i>
+        </div>
+        <div>
+          <div class="small text-muted">Total Chat Sessions</div>
+          <h3 class="text-white fw-black mb-0">{{ assistant_stats.sessions }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="glass-card admin-stat-card">
+        <div class="admin-stat-icon bg-purple bg-opacity-10 text-purple">
+          <i class="bi bi-chat-dots-fill"></i>
+        </div>
+        <div>
+          <div class="small text-muted">Total Messages Handled</div>
+          <h3 class="text-white fw-black mb-0">{{ assistant_stats.messages }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="glass-card admin-stat-card" style="border-color: rgba(16, 185, 129, 0.35);">
+        <div class="admin-stat-icon bg-success bg-opacity-10 text-success">
+          <i class="bi bi-person-check-fill"></i>
+        </div>
+        <div>
+          <div class="small text-muted">Leads Captured by AI</div>
+          <h3 class="text-success fw-black mb-0">{{ assistant_stats.leads_captured }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Engine Info Banner -->
+  <div class="glass-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-color: rgba(0, 242, 254, 0.25);">
+    <div class="small text-muted">
+      <i class="bi bi-stars text-cyan me-1"></i>
+      {% if active_ai_mode == 'built-in' %}
+        Running in <strong class="text-white">Built-In Smart Mode</strong> (zero API key required — handles pricing, cost estimates, portfolio, inquiry tracking, and lead capture). Add <code>GEMINI_API_KEY</code> or <code>OPENAI_API_KEY</code> in <code>.env</code> anytime for generative LLM replies.
+      {% else %}
+        Connected to <strong class="text-cyan">{{ active_ai_mode|upper }}</strong> LLM with automatic AM Developers pricing, portfolio &amp; inquiry grounding.
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Split View: Sessions + Transcript -->
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="glass-card p-3 h-100">
+        <h6 class="text-white fw-bold mb-3 px-2">Recent Customer Chats ({{ sessions|length }})</h6>
+        <div class="d-flex flex-column gap-2" style="max-height: 540px; overflow-y: auto;">
+          {% for s in sessions %}
+            <a href="{{ url_for('admin_assistant', session_id=s.id) }}"
+               class="text-decoration-none p-3 rounded border {% if selected_session and selected_session.id == s.id %}border-info bg-info bg-opacity-10{% else %}border-secondary border-opacity-25 bg-dark bg-opacity-50{% endif %}">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-bold text-white small">
+                  {% if s.visitor_name %}
+                    {{ s.visitor_name }}
+                  {% else %}
+                    Visitor #{{ s.id }}
+                  {% endif %}
+                </span>
+                <span class="badge bg-secondary bg-opacity-50" style="font-size: 0.7rem;">{{ s.message_count }} msgs</span>
+              </div>
+              <div class="text-muted small text-truncate mb-1">
+                {{ s.last_user_message or 'Started chat session' }}
+              </div>
+              <div class="d-flex justify-content-between align-items-center" style="font-size: 0.72rem;">
+                <span class="text-cyan">{{ s.page_context or '/' }}</span>
+                {% if s.inquiry_id %}
+                  <span class="badge bg-success">Lead #{{ s.inquiry_id }}</span>
+                {% else %}
+                  <span class="text-secondary">{{ s.updated_at[:16] if s.updated_at else '' }}</span>
+                {% endif %}
+              </div>
+            </a>
+          {% else %}
+            <div class="text-center text-muted py-5 small">
+              No website assistant chats yet. Try opening the AI Assistant widget on the homepage!
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="glass-card p-4 h-100">
+        {% if selected_session %}
+          <div class="d-flex flex-wrap justify-content-between align-items-center pb-3 mb-3 border-bottom border-secondary border-opacity-25 gap-2">
+            <div>
+              <h5 class="text-white fw-bold mb-0">
+                {% if selected_session.visitor_name %}{{ selected_session.visitor_name }}{% else %}Visitor #{{ selected_session.id }}{% endif %}
+              </h5>
+              <div class="small text-muted">
+                Page: <span class="text-cyan">{{ selected_session.page_context or '/' }}</span>
+                {% if selected_session.visitor_phone %} • Phone: <a href="tel:{{ selected_session.visitor_phone }}" class="text-cyan">{{ selected_session.visitor_phone }}</a>{% endif %}
+              </div>
+            </div>
+            {% if selected_session.inquiry_id %}
+              <a href="{{ url_for('admin_inquiries', q=selected_session.inquiry_id) }}" class="btn btn-sm btn-gradient">
+                <i class="bi bi-inbox-fill me-1"></i> View Inquiry #{{ selected_session.inquiry_id }}
+              </a>
+            {% endif %}
+          </div>
+
+          <div class="d-flex flex-column gap-3" style="max-height: 480px; overflow-y: auto;">
+            {% for m in selected_messages %}
+              <div class="p-3 rounded {% if m.role == 'user' %}ms-auto bg-primary bg-opacity-20 border border-info border-opacity-25{% else %}me-auto bg-dark bg-opacity-75 border border-secondary border-opacity-25{% endif %}" style="max-width: 88%;">
+                <div class="d-flex justify-content-between align-items-center gap-3 mb-1" style="font-size: 0.72rem;">
+                  <strong class="{% if m.role == 'user' %}text-cyan{% else %}text-purple{% endif %}">
+                    {{ 'Customer' if m.role == 'user' else 'AM AI Assistant' }}
+                  </strong>
+                  <span class="text-muted">{{ m.created_at[11:16] if m.created_at else '' }}</span>
+                </div>
+                <div class="small text-light" style="white-space: pre-wrap;">{{ m.content }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center text-muted py-5">
+            <i class="bi bi-robot fs-1 text-cyan d-block mb-2"></i>
+            Select a conversation on the left to inspect the transcript.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
