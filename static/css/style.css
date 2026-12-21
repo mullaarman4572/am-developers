@@ -21,8 +21,8 @@
   --pink-accent: #FF1744;
 
   --text-main: #FFFFFF;
-  --text-muted: #a1a1aa;
-  --text-dim: #71717a;
+  --text-muted: #b4b4bd;
+  --text-dim: #8a8a96;
 
   --whatsapp-color: #25d366;
   --whatsapp-hover: #20ba5c;
@@ -617,12 +617,12 @@ body {
 }
 
 .calc-total-box {
-  background: linear-gradient(135deg, #121216 0%, #220a11 100%);
+  background: linear-gradient(160deg, #000000 0%, #160409 100%);
   border: 1px solid var(--border-glow);
   border-radius: 18px;
   padding: 30px;
   text-align: center;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.75);
 }
 
 .calc-big-price {
@@ -1876,6 +1876,34 @@ h1, h2, h3, h4, h5, h6,
 .skip-link:focus {
   top: 16px;
   color: #FFFFFF;
+}
+
+/* Override Bootstrap 5.3 light-theme muted text so labels stay crisp on dark/black backgrounds */
+.text-muted {
+  color: var(--text-muted) !important;
+  --bs-secondary-color: var(--text-muted);
+}
+
+.text-secondary {
+  color: #a1a1aa !important;
+}
+
+/* Crisp black callout pill for the calculator phone CTA */
+.calc-call-strip {
+  background-color: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: #e4e4e7;
+}
+
+.calc-call-strip a {
+  color: #FFFFFF;
+  transition: color 0.2s ease;
+}
+
+.calc-call-strip a:hover {
+  color: var(--cyan-primary);
 }
 
 /* Harmonize Bootstrap utility classes used in templates with obsidian/crimson palette */
