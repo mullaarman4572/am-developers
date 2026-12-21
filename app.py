@@ -6,6 +6,7 @@ from flask import (
     Flask, render_template, request, redirect,
     url_for, flash, session, jsonify
 )
+from werkzeug.middleware.proxy_fix import ProxyFix
 from dotenv import load_dotenv
 import database
 import email_service
@@ -15,10 +16,11 @@ import assistant_service
 load_dotenv()
 
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 app.config['TEMPLATES_AUTO_RELOAD'] = True
 app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'amdevelopers_super_secret_key_2026')
 
-# Initialize SQL Server database & tables on startup
+# Initialize database & tables on startup (SQL Server locally, SQLite fallback on Linux/Render)
 database.init_db()
 
 def login_required(f):
@@ -48,6 +50,14 @@ def inject_global_data():
 # ==========================================
 # PUBLIC ROUTES
 # ==========================================
+
+@app.route('/health')
+def health():
+    return jsonify({
+        'status': 'ok',
+        'app': 'am-developers-root',
+        'db_backend': database.get_db_backend(),
+    })
 
 @app.route('/')
 def index():

@@ -1,4 +1,4 @@
-__pycache__
+__pycache__/
 *.pyc
 *.pyo
 *.pyd
@@ -6,7 +6,13 @@ __pycache__
 env/
 venv/
 .venv/
-.git
+.git/
 .gitignore
-.vscode
-.idea
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+AM developers/
+*.log
+.DS_Store

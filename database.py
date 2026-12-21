@@ -1,17 +1,29 @@
 import os
+import sqlite3
 from datetime import date, datetime
-import pyodbc
 from dotenv import load_dotenv
 from werkzeug.security import check_password_hash, generate_password_hash
 
+try:
+    import pyodbc
+except ImportError:
+    pyodbc = None
+
 load_dotenv()
 
+DB_BACKEND = os.environ.get('DB_BACKEND', 'auto').strip().lower()
 MSSQL_SERVER = os.environ.get('MSSQL_SERVER', r'DESKTOP-VGRC3QS\SQLEXPRESS').strip()
 MSSQL_DATABASE = os.environ.get('MSSQL_DATABASE', 'AM developers').strip()
 MSSQL_DRIVER = os.environ.get('MSSQL_DRIVER', 'ODBC Driver 17 for SQL Server').strip()
 MSSQL_TRUSTED_CONNECTION = os.environ.get('MSSQL_TRUSTED_CONNECTION', 'yes').strip()
 MSSQL_USER = os.environ.get('MSSQL_USER', '').strip()
 MSSQL_PASSWORD = os.environ.get('MSSQL_PASSWORD', '').strip()
+SQLITE_DB_PATH = os.environ.get(
+    'SQLITE_DB_PATH',
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), 'database.db'),
+).strip()
+
+_ACTIVE_BACKEND = None
 
 
 class DbRow(dict):
@@ -44,6 +56,27 @@ def _rows_to_dicts(cursor, rows):
     return [DbRow((col, _format_value(val)) for col, val in zip(columns, row)) for row in rows]
 
 
+def _tbl(name):
+    """Returns schema-qualified table name for SQL Server, plain name for SQLite."""
+    return f"dbo.{name}" if get_db_backend() == 'mssql' else name
+
+
+def _now_sql():
+    return 'GETDATE()' if get_db_backend() == 'mssql' else 'CURRENT_TIMESTAMP'
+
+
+def _cast_id_sql(col='i.id'):
+    return f'CAST({col} AS NVARCHAR(20))' if get_db_backend() == 'mssql' else f'CAST({col} AS TEXT)'
+
+
+def _insert_returning_id(cursor, sql_mssql, sql_sqlite, params):
+    if get_db_backend() == 'mssql':
+        cursor.execute(sql_mssql, params)
+        return cursor.fetchone()[0]
+    cursor.execute(sql_sqlite, params)
+    return cursor.lastrowid
+
+
 def get_connection_string():
     """Builds the ODBC connection string for SQL Server."""
     parts = [
@@ -60,17 +93,59 @@ def get_connection_string():
     return ";".join(parts) + ";"
 
 
+def _resolve_backend():
+    """Determines whether to use SQL Server ('mssql') or SQLite ('sqlite')."""
+    global _ACTIVE_BACKEND
+    if _ACTIVE_BACKEND is not None:
+        return _ACTIVE_BACKEND
+
+    if DB_BACKEND == 'sqlite':
+        _ACTIVE_BACKEND = 'sqlite'
+        return _ACTIVE_BACKEND
+
+    if DB_BACKEND == 'mssql':
+        if pyodbc is None:
+            raise RuntimeError("DB_BACKEND='mssql' requested, but 'pyodbc' is not installed.")
+        _ACTIVE_BACKEND = 'mssql'
+        return _ACTIVE_BACKEND
+
+    # Auto mode: use SQL Server when pyodbc & host are available and reachable,
+    # otherwise seamlessly fall back to local SQLite (e.g. Linux / Render deployment).
+    if pyodbc is not None and MSSQL_SERVER:
+        should_try_mssql = (os.name == 'nt') or bool(os.environ.get('MSSQL_SERVER', '').strip())
+        if should_try_mssql:
+            try:
+                conn = pyodbc.connect(get_connection_string(), timeout=3)
+                conn.close()
+                _ACTIVE_BACKEND = 'mssql'
+                return _ACTIVE_BACKEND
+            except Exception as exc:
+                print(f"[DATABASE] SQL Server unavailable ({exc}); falling back to SQLite at {SQLITE_DB_PATH}")
+
+    _ACTIVE_BACKEND = 'sqlite'
+    return _ACTIVE_BACKEND
+
+
+def get_db_backend():
+    """Returns the active database backend name: 'mssql' or 'sqlite'."""
+    return _resolve_backend()
+
+
 def get_db_connection():
-    """Returns a pyodbc connection to the SQL Server database."""
-    return pyodbc.connect(get_connection_string())
+    """Returns a database connection for the active backend (SQL Server or SQLite)."""
+    if get_db_backend() == 'mssql':
+        return pyodbc.connect(get_connection_string())
+
+    db_dir = os.path.dirname(os.path.abspath(SQLITE_DB_PATH))
+    if db_dir and not os.path.exists(db_dir):
+        os.makedirs(db_dir, exist_ok=True)
+    conn = sqlite3.connect(SQLITE_DB_PATH, timeout=15, check_same_thread=False)
+    conn.execute('PRAGMA foreign_keys = ON')
+    return conn
 
 
-def create_tables():
+def _create_tables_mssql(cursor):
     """Creates all required tables in SQL Server if they do not exist."""
-    conn = get_db_connection()
-    cursor = conn.cursor()
-
-    # Admins table for Admin Console authentication
     cursor.execute('''
         IF OBJECT_ID(N'dbo.admins', N'U') IS NULL
         CREATE TABLE dbo.admins (
@@ -86,7 +161,6 @@ def create_tables():
         )
     ''')
 
-    # Inquiries table
     cursor.execute('''
         IF OBJECT_ID(N'dbo.inquiries', N'U') IS NULL
         CREATE TABLE dbo.inquiries (
@@ -103,7 +177,6 @@ def create_tables():
         )
     ''')
 
-    # Inquiry messages table (for email communication & customer-visible thread)
     cursor.execute('''
         IF OBJECT_ID(N'dbo.inquiry_messages', N'U') IS NULL
         CREATE TABLE dbo.inquiry_messages (
@@ -122,7 +195,6 @@ def create_tables():
         )
     ''')
 
-    # Projects table
     cursor.execute('''
         IF OBJECT_ID(N'dbo.projects', N'U') IS NULL
         CREATE TABLE dbo.projects (
@@ -140,7 +212,6 @@ def create_tables():
         )
     ''')
 
-    # AI Website Assistant Sessions
     cursor.execute('''
         IF OBJECT_ID(N'dbo.assistant_sessions', N'U') IS NULL
         CREATE TABLE dbo.assistant_sessions (
@@ -158,7 +229,6 @@ def create_tables():
         )
     ''')
 
-    # AI Website Assistant Messages
     cursor.execute('''
         IF OBJECT_ID(N'dbo.assistant_messages', N'U') IS NULL
         CREATE TABLE dbo.assistant_messages (
@@ -176,26 +246,137 @@ def create_tables():
         )
     ''')
 
+
+def _create_tables_sqlite(cursor):
+    """Creates all required tables in SQLite if they do not exist."""
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS admins (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL,
+            full_name TEXT,
+            email TEXT,
+            role TEXT NOT NULL DEFAULT 'admin',
+            is_active INTEGER NOT NULL DEFAULT 1,
+            last_login TIMESTAMP,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS inquiries (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT,
+            phone TEXT NOT NULL,
+            service TEXT,
+            budget TEXT,
+            message TEXT,
+            source TEXT DEFAULT 'Contact Form',
+            status TEXT DEFAULT 'New',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS inquiry_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            inquiry_id INTEGER NOT NULL,
+            sender TEXT NOT NULL,
+            sender_name TEXT,
+            recipient_email TEXT,
+            subject TEXT,
+            message TEXT NOT NULL,
+            sent_via_email INTEGER NOT NULL DEFAULT 0,
+            email_status TEXT DEFAULT 'sent',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (inquiry_id) REFERENCES inquiries(id) ON DELETE CASCADE
+        )
+    ''')
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS projects (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            category TEXT NOT NULL,
+            subtitle TEXT,
+            description TEXT NOT NULL,
+            client TEXT,
+            tags TEXT,
+            image_url TEXT,
+            live_url TEXT,
+            featured INTEGER NOT NULL DEFAULT 1,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS assistant_sessions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            session_token TEXT NOT NULL UNIQUE,
+            visitor_name TEXT,
+            visitor_phone TEXT,
+            visitor_email TEXT,
+            inquiry_id INTEGER,
+            page_context TEXT,
+            state_json TEXT,
+            message_count INTEGER NOT NULL DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS assistant_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            session_id INTEGER NOT NULL,
+            role TEXT NOT NULL,
+            content TEXT NOT NULL,
+            intent TEXT,
+            engine_mode TEXT DEFAULT 'built-in',
+            cards_json TEXT,
+            quick_replies_json TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (session_id) REFERENCES assistant_sessions(id) ON DELETE CASCADE
+        )
+    ''')
+
+
+def create_tables():
+    """Creates all required tables if they do not exist."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    if get_db_backend() == 'mssql':
+        _create_tables_mssql(cursor)
+    else:
+        _create_tables_sqlite(cursor)
     conn.commit()
     conn.close()
 
 
 def init_db():
     """Ensures tables exist and seeds default admin and sample records if empty."""
+    backend = get_db_backend()
+    print(f"[DATABASE] Active backend: {backend}")
     create_tables()
 
     conn = get_db_connection()
     cursor = conn.cursor()
 
+    admins_t = _tbl('admins')
+    projects_t = _tbl('projects')
+    inquiries_t = _tbl('inquiries')
+    messages_t = _tbl('inquiry_messages')
+
     # Seed default admin user from environment if admins table is empty
-    cursor.execute('SELECT COUNT(*) FROM dbo.admins')
+    cursor.execute(f'SELECT COUNT(*) FROM {admins_t}')
     admin_count = cursor.fetchone()[0]
     if admin_count == 0:
         default_username = os.environ.get('ADMIN_USER', 'admin').strip() or 'admin'
         default_password = os.environ.get('ADMIN_PASS', 'amdevs@2026')
         password_hash = generate_password_hash(default_password)
-        cursor.execute('''
-            INSERT INTO dbo.admins (username, password_hash, full_name, email, role, is_active)
+        cursor.execute(f'''
+            INSERT INTO {admins_t} (username, password_hash, full_name, email, role, is_active)
             VALUES (?, ?, ?, ?, ?, 1)
         ''', (
             default_username,
@@ -207,7 +388,7 @@ def init_db():
         conn.commit()
 
     # Seed initial projects if table is empty
-    cursor.execute('SELECT COUNT(*) FROM dbo.projects')
+    cursor.execute(f'SELECT COUNT(*) FROM {projects_t}')
     count = cursor.fetchone()[0]
     if count == 0:
         seed_projects = [
@@ -278,14 +459,14 @@ def init_db():
                 0
             )
         ]
-        cursor.executemany('''
-            INSERT INTO dbo.projects (title, category, subtitle, description, client, tags, image_url, live_url, featured)
+        cursor.executemany(f'''
+            INSERT INTO {projects_t} (title, category, subtitle, description, client, tags, image_url, live_url, featured)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', seed_projects)
         conn.commit()
 
     # Seed sample inquiries if empty for initial admin showcase
-    cursor.execute('SELECT COUNT(*) FROM dbo.inquiries')
+    cursor.execute(f'SELECT COUNT(*) FROM {inquiries_t}')
     inq_count = cursor.fetchone()[0]
     if inq_count == 0:
         seed_inquiries = [
@@ -320,31 +501,37 @@ def init_db():
                 "Converted"
             )
         ]
-        cursor.executemany('''
-            INSERT INTO dbo.inquiries (name, email, phone, service, budget, message, source, status)
+        cursor.executemany(f'''
+            INSERT INTO {inquiries_t} (name, email, phone, service, budget, message, source, status)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         ''', seed_inquiries)
         conn.commit()
 
     # Seed initial sample messages for demonstration if empty
-    cursor.execute('SELECT COUNT(*) FROM dbo.inquiry_messages')
+    cursor.execute(f'SELECT COUNT(*) FROM {messages_t}')
     msg_count = cursor.fetchone()[0]
     if msg_count == 0:
-        cursor.execute("SELECT TOP 1 id FROM dbo.inquiries WHERE email = 'priya.nair@craftstore.in'")
+        if backend == 'mssql':
+            cursor.execute(f"SELECT TOP 1 id FROM {inquiries_t} WHERE email = 'priya.nair@craftstore.in'")
+        else:
+            cursor.execute(f"SELECT id FROM {inquiries_t} WHERE email = 'priya.nair@craftstore.in' LIMIT 1")
         priya_row = cursor.fetchone()
         if priya_row:
             priya_id = priya_row[0]
-            cursor.execute('''
-                INSERT INTO dbo.inquiry_messages (inquiry_id, sender, sender_name, recipient_email, subject, message, sent_via_email, email_status)
+            cursor.execute(f'''
+                INSERT INTO {messages_t} (inquiry_id, sender, sender_name, recipient_email, subject, message, sent_via_email, email_status)
                 VALUES (?, 'admin', 'AM Developers Founder Team', 'priya.nair@craftstore.in', 'Re: E-Commerce Website for Handmade Jewelry', ?, 1, 'sent')
             ''', (priya_id, "Hello Priya! Thank you for inquiring about your handmade jewelry online store. We've reviewed your requirements and can include UPI/Razorpay payment gateway, WhatsApp direct checkout, and product catalog upload for ₹9,999 within 6-7 business days. Would you be free for a 10-minute discovery call today?"))
 
-        cursor.execute("SELECT TOP 1 id FROM dbo.inquiries WHERE email = 'anand@fitnesspro.com'")
+        if backend == 'mssql':
+            cursor.execute(f"SELECT TOP 1 id FROM {inquiries_t} WHERE email = 'anand@fitnesspro.com'")
+        else:
+            cursor.execute(f"SELECT id FROM {inquiries_t} WHERE email = 'anand@fitnesspro.com' LIMIT 1")
         anand_row = cursor.fetchone()
         if anand_row:
             anand_id = anand_row[0]
-            cursor.execute('''
-                INSERT INTO dbo.inquiry_messages (inquiry_id, sender, sender_name, recipient_email, subject, message, sent_via_email, email_status)
+            cursor.execute(f'''
+                INSERT INTO {messages_t} (inquiry_id, sender, sender_name, recipient_email, subject, message, sent_via_email, email_status)
                 VALUES (?, 'admin', 'AM Developers Founder Team', 'anand@fitnesspro.com', 'AM Developers: Gym Member Attendance App Scope & Next Steps', ?, 1, 'sent')
             ''', (anand_id, "Hi Anand, we've prepared an initial technical scope document for your gym attendance & payment tracking web app. Our team can build this with a clean admin dashboard, SMS/WhatsApp renewal alerts, and role-based trainer access. Let us know when we can review the demo wireframes with you."))
 
@@ -360,14 +547,14 @@ def get_admin_by_username(username):
         return None
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('SELECT * FROM dbo.admins WHERE username = ?', (username.strip(),))
+    cursor.execute(f'SELECT * FROM {_tbl("admins")} WHERE username = ?', (username.strip(),))
     row = _row_to_dict(cursor, cursor.fetchone())
     conn.close()
     return row
 
 
 def verify_admin_credentials(username, password):
-    """Verifies admin username & password against dbo.admins and updates last_login."""
+    """Verifies admin username & password against admins table and updates last_login."""
     if not username or not password:
         return None
 
@@ -380,23 +567,31 @@ def verify_admin_credentials(username, password):
 
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('UPDATE dbo.admins SET last_login = GETDATE() WHERE id = ?', (admin['id'],))
+    cursor.execute(f'UPDATE {_tbl("admins")} SET last_login = {_now_sql()} WHERE id = ?', (admin['id'],))
     conn.commit()
     conn.close()
     return admin
 
 
 def create_admin(username, password, full_name=None, email=None, role='admin'):
-    """Creates a new admin account in dbo.admins with a hashed password."""
+    """Creates a new admin account with a hashed password."""
     conn = get_db_connection()
     cursor = conn.cursor()
     password_hash = generate_password_hash(password)
-    cursor.execute('''
-        INSERT INTO dbo.admins (username, password_hash, full_name, email, role, is_active)
-        OUTPUT INSERTED.id
-        VALUES (?, ?, ?, ?, ?, 1)
-    ''', (username.strip(), password_hash, full_name, email, role))
-    admin_id = cursor.fetchone()[0]
+    params = (username.strip(), password_hash, full_name, email, role)
+    admin_id = _insert_returning_id(
+        cursor,
+        '''
+            INSERT INTO dbo.admins (username, password_hash, full_name, email, role, is_active)
+            OUTPUT INSERTED.id
+            VALUES (?, ?, ?, ?, ?, 1)
+        ''',
+        '''
+            INSERT INTO admins (username, password_hash, full_name, email, role, is_active)
+            VALUES (?, ?, ?, ?, ?, 1)
+        ''',
+        params,
+    )
     conn.commit()
     conn.close()
     return admin_id
@@ -407,7 +602,7 @@ def update_admin_password(username, new_password):
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(
-        'UPDATE dbo.admins SET password_hash = ? WHERE username = ?',
+        f'UPDATE {_tbl("admins")} SET password_hash = ? WHERE username = ?',
         (generate_password_hash(new_password), username.strip())
     )
     conn.commit()
@@ -418,9 +613,9 @@ def get_all_admins():
     """Lists all admin accounts without exposing password hashes."""
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('''
+    cursor.execute(f'''
         SELECT id, username, full_name, email, role, is_active, last_login, created_at
-        FROM dbo.admins
+        FROM {_tbl("admins")}
         ORDER BY id ASC
     ''')
     rows = _rows_to_dicts(cursor, cursor.fetchall())
@@ -432,12 +627,20 @@ def get_all_admins():
 def add_inquiry(name, email, phone, service, budget, message, source='Contact Form'):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('''
-        INSERT INTO dbo.inquiries (name, email, phone, service, budget, message, source, status)
-        OUTPUT INSERTED.id
-        VALUES (?, ?, ?, ?, ?, ?, ?, 'New')
-    ''', (name, email, phone, service, budget, message, source))
-    inquiry_id = cursor.fetchone()[0]
+    params = (name, email, phone, service, budget, message, source)
+    inquiry_id = _insert_returning_id(
+        cursor,
+        '''
+            INSERT INTO dbo.inquiries (name, email, phone, service, budget, message, source, status)
+            OUTPUT INSERTED.id
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'New')
+        ''',
+        '''
+            INSERT INTO inquiries (name, email, phone, service, budget, message, source, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'New')
+        ''',
+        params,
+    )
     conn.commit()
     conn.close()
     return inquiry_id
@@ -447,7 +650,7 @@ def update_inquiry_email(inquiry_id, email):
     """Updates the customer email on an existing inquiry."""
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('UPDATE dbo.inquiries SET email = ? WHERE id = ?', (email, inquiry_id))
+    cursor.execute(f'UPDATE {_tbl("inquiries")} SET email = ? WHERE id = ?', (email, inquiry_id))
     conn.commit()
     conn.close()
 
@@ -459,12 +662,14 @@ def get_all_inquiries(status_filter=None, search_query=None):
     """
     conn = get_db_connection()
     cursor = conn.cursor()
+    inquiries_t = _tbl('inquiries')
+    messages_t = _tbl('inquiry_messages')
 
-    query = '''
+    query = f'''
         SELECT i.*,
-               (SELECT COUNT(*) FROM dbo.inquiry_messages m WHERE m.inquiry_id = i.id) AS message_count,
-               (SELECT MAX(created_at) FROM dbo.inquiry_messages m WHERE m.inquiry_id = i.id) AS last_message_at
-        FROM dbo.inquiries i
+               (SELECT COUNT(*) FROM {messages_t} m WHERE m.inquiry_id = i.id) AS message_count,
+               (SELECT MAX(created_at) FROM {messages_t} m WHERE m.inquiry_id = i.id) AS last_message_at
+        FROM {inquiries_t} i
         WHERE 1=1
     '''
     params = []
@@ -475,7 +680,10 @@ def get_all_inquiries(status_filter=None, search_query=None):
 
     if search_query and search_query.strip():
         q = f"%{search_query.strip()}%"
-        query += ' AND (i.name LIKE ? OR i.email LIKE ? OR i.phone LIKE ? OR i.service LIKE ? OR i.message LIKE ? OR CAST(i.id AS NVARCHAR(20)) LIKE ?)'
+        query += (
+            ' AND (i.name LIKE ? OR i.email LIKE ? OR i.phone LIKE ?'
+            f' OR i.service LIKE ? OR i.message LIKE ? OR {_cast_id_sql("i.id")} LIKE ?)'
+        )
         params.extend([q, q, q, q, q, q])
 
     query += ' ORDER BY i.id DESC'
@@ -489,10 +697,10 @@ def get_inquiry(inquiry_id):
     """Retrieves a single inquiry with message count."""
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('''
+    cursor.execute(f'''
         SELECT i.*,
-               (SELECT COUNT(*) FROM dbo.inquiry_messages m WHERE m.inquiry_id = i.id) AS message_count
-        FROM dbo.inquiries i
+               (SELECT COUNT(*) FROM {_tbl("inquiry_messages")} m WHERE m.inquiry_id = i.id) AS message_count
+        FROM {_tbl("inquiries")} i
         WHERE i.id = ?
     ''', (inquiry_id,))
     row = _row_to_dict(cursor, cursor.fetchone())
@@ -505,14 +713,16 @@ def get_inquiries_by_search(query_str):
     conn = get_db_connection()
     cursor = conn.cursor()
     q = query_str.strip()
-    cursor.execute('''
+    inquiries_t = _tbl('inquiries')
+    messages_t = _tbl('inquiry_messages')
+    cursor.execute(f'''
         SELECT i.*,
-               (SELECT COUNT(*) FROM dbo.inquiry_messages m WHERE m.inquiry_id = i.id) AS message_count,
-               (SELECT MAX(created_at) FROM dbo.inquiry_messages m WHERE m.inquiry_id = i.id) AS last_message_at
-        FROM dbo.inquiries i
+               (SELECT COUNT(*) FROM {messages_t} m WHERE m.inquiry_id = i.id) AS message_count,
+               (SELECT MAX(created_at) FROM {messages_t} m WHERE m.inquiry_id = i.id) AS last_message_at
+        FROM {inquiries_t} i
         WHERE LOWER(i.email) = LOWER(?)
            OR i.phone LIKE ?
-           OR CAST(i.id AS NVARCHAR(20)) = ?
+           OR {_cast_id_sql("i.id")} = ?
         ORDER BY i.id DESC
     ''', (q, f"%{q}%", q))
     rows = _rows_to_dicts(cursor, cursor.fetchall())
@@ -523,7 +733,7 @@ def get_inquiries_by_search(query_str):
 def update_inquiry_status(inquiry_id, new_status):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('UPDATE dbo.inquiries SET status = ? WHERE id = ?', (new_status, inquiry_id))
+    cursor.execute(f'UPDATE {_tbl("inquiries")} SET status = ? WHERE id = ?', (new_status, inquiry_id))
     conn.commit()
     conn.close()
 
@@ -531,8 +741,8 @@ def update_inquiry_status(inquiry_id, new_status):
 def delete_inquiry(inquiry_id):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('DELETE FROM dbo.inquiry_messages WHERE inquiry_id = ?', (inquiry_id,))
-    cursor.execute('DELETE FROM dbo.inquiries WHERE id = ?', (inquiry_id,))
+    cursor.execute(f'DELETE FROM {_tbl("inquiry_messages")} WHERE inquiry_id = ?', (inquiry_id,))
+    cursor.execute(f'DELETE FROM {_tbl("inquiries")} WHERE id = ?', (inquiry_id,))
     conn.commit()
     conn.close()
 
@@ -540,19 +750,20 @@ def delete_inquiry(inquiry_id):
 def get_inquiry_stats():
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('SELECT COUNT(*) FROM dbo.inquiries')
+    inquiries_t = _tbl('inquiries')
+    cursor.execute(f'SELECT COUNT(*) FROM {inquiries_t}')
     total = cursor.fetchone()[0]
-    cursor.execute("SELECT COUNT(*) FROM dbo.inquiries WHERE status = 'New'")
+    cursor.execute(f"SELECT COUNT(*) FROM {inquiries_t} WHERE status = 'New'")
     new_count = cursor.fetchone()[0]
-    cursor.execute("SELECT COUNT(*) FROM dbo.inquiries WHERE status = 'Contacted'")
+    cursor.execute(f"SELECT COUNT(*) FROM {inquiries_t} WHERE status = 'Contacted'")
     contacted = cursor.fetchone()[0]
-    cursor.execute("SELECT COUNT(*) FROM dbo.inquiries WHERE status = 'Converted'")
+    cursor.execute(f"SELECT COUNT(*) FROM {inquiries_t} WHERE status = 'Converted'")
     converted = cursor.fetchone()[0]
-    cursor.execute("SELECT COUNT(*) FROM dbo.inquiries WHERE status = 'Closed'")
+    cursor.execute(f"SELECT COUNT(*) FROM {inquiries_t} WHERE status = 'Closed'")
     closed = cursor.fetchone()[0]
-    cursor.execute('SELECT COUNT(*) FROM dbo.projects')
+    cursor.execute(f'SELECT COUNT(*) FROM {_tbl("projects")}')
     projects_count = cursor.fetchone()[0]
-    cursor.execute('SELECT COUNT(*) FROM dbo.inquiry_messages')
+    cursor.execute(f'SELECT COUNT(*) FROM {_tbl("inquiry_messages")}')
     messages_count = cursor.fetchone()[0]
     conn.close()
     return {
@@ -570,12 +781,20 @@ def get_inquiry_stats():
 def add_inquiry_message(inquiry_id, sender, sender_name, recipient_email, subject, message, sent_via_email=0, email_status='sent'):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('''
-        INSERT INTO dbo.inquiry_messages (inquiry_id, sender, sender_name, recipient_email, subject, message, sent_via_email, email_status)
-        OUTPUT INSERTED.id
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    ''', (inquiry_id, sender, sender_name, recipient_email, subject, message, 1 if sent_via_email else 0, email_status))
-    msg_id = cursor.fetchone()[0]
+    params = (inquiry_id, sender, sender_name, recipient_email, subject, message, 1 if sent_via_email else 0, email_status)
+    msg_id = _insert_returning_id(
+        cursor,
+        '''
+            INSERT INTO dbo.inquiry_messages (inquiry_id, sender, sender_name, recipient_email, subject, message, sent_via_email, email_status)
+            OUTPUT INSERTED.id
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ''',
+        '''
+            INSERT INTO inquiry_messages (inquiry_id, sender, sender_name, recipient_email, subject, message, sent_via_email, email_status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ''',
+        params,
+    )
     conn.commit()
     conn.close()
     return msg_id
@@ -584,8 +803,8 @@ def add_inquiry_message(inquiry_id, sender, sender_name, recipient_email, subjec
 def get_inquiry_messages(inquiry_id):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('''
-        SELECT * FROM dbo.inquiry_messages
+    cursor.execute(f'''
+        SELECT * FROM {_tbl("inquiry_messages")}
         WHERE inquiry_id = ?
         ORDER BY id ASC
     ''', (inquiry_id,))
@@ -598,10 +817,11 @@ def get_inquiry_messages(inquiry_id):
 def get_all_projects(category=None):
     conn = get_db_connection()
     cursor = conn.cursor()
+    projects_t = _tbl('projects')
     if category and category != 'All':
-        cursor.execute('SELECT * FROM dbo.projects WHERE category = ? ORDER BY id DESC', (category,))
+        cursor.execute(f'SELECT * FROM {projects_t} WHERE category = ? ORDER BY id DESC', (category,))
     else:
-        cursor.execute('SELECT * FROM dbo.projects ORDER BY id DESC')
+        cursor.execute(f'SELECT * FROM {projects_t} ORDER BY id DESC')
     rows = _rows_to_dicts(cursor, cursor.fetchall())
     conn.close()
     return rows
@@ -610,7 +830,7 @@ def get_all_projects(category=None):
 def get_featured_projects():
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('SELECT * FROM dbo.projects WHERE featured = 1 ORDER BY id ASC')
+    cursor.execute(f'SELECT * FROM {_tbl("projects")} WHERE featured = 1 ORDER BY id ASC')
     rows = _rows_to_dicts(cursor, cursor.fetchall())
     conn.close()
     return rows
@@ -619,7 +839,7 @@ def get_featured_projects():
 def get_project(project_id):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('SELECT * FROM dbo.projects WHERE id = ?', (project_id,))
+    cursor.execute(f'SELECT * FROM {_tbl("projects")} WHERE id = ?', (project_id,))
     row = _row_to_dict(cursor, cursor.fetchone())
     conn.close()
     return row
@@ -628,12 +848,20 @@ def get_project(project_id):
 def add_project(title, category, subtitle, description, client, tags, image_url, live_url, featured=1):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('''
-        INSERT INTO dbo.projects (title, category, subtitle, description, client, tags, image_url, live_url, featured)
-        OUTPUT INSERTED.id
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ''', (title, category, subtitle, description, client, tags, image_url, live_url, 1 if featured else 0))
-    project_id = cursor.fetchone()[0]
+    params = (title, category, subtitle, description, client, tags, image_url, live_url, 1 if featured else 0)
+    project_id = _insert_returning_id(
+        cursor,
+        '''
+            INSERT INTO dbo.projects (title, category, subtitle, description, client, tags, image_url, live_url, featured)
+            OUTPUT INSERTED.id
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''',
+        '''
+            INSERT INTO projects (title, category, subtitle, description, client, tags, image_url, live_url, featured)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''',
+        params,
+    )
     conn.commit()
     conn.close()
     return project_id
@@ -642,8 +870,8 @@ def add_project(title, category, subtitle, description, client, tags, image_url,
 def update_project(project_id, title, category, subtitle, description, client, tags, image_url, live_url, featured):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('''
-        UPDATE dbo.projects
+    cursor.execute(f'''
+        UPDATE {_tbl("projects")}
         SET title = ?, category = ?, subtitle = ?, description = ?, client = ?, tags = ?, image_url = ?, live_url = ?, featured = ?
         WHERE id = ?
     ''', (title, category, subtitle, description, client, tags, image_url, live_url, 1 if featured else 0, project_id))
@@ -654,7 +882,7 @@ def update_project(project_id, title, category, subtitle, description, client, t
 def delete_project(project_id):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('DELETE FROM dbo.projects WHERE id = ?', (project_id,))
+    cursor.execute(f'DELETE FROM {_tbl("projects")} WHERE id = ?', (project_id,))
     conn.commit()
     conn.close()
 
@@ -666,7 +894,7 @@ def get_assistant_session_by_token(session_token):
         return None
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('SELECT * FROM dbo.assistant_sessions WHERE session_token = ?', (session_token.strip(),))
+    cursor.execute(f'SELECT * FROM {_tbl("assistant_sessions")} WHERE session_token = ?', (session_token.strip(),))
     row = _row_to_dict(cursor, cursor.fetchone())
     conn.close()
     return row
@@ -680,7 +908,7 @@ def get_or_create_assistant_session(session_token, page_context='/'):
             conn = get_db_connection()
             cursor = conn.cursor()
             cursor.execute(
-                'UPDATE dbo.assistant_sessions SET page_context = ?, updated_at = GETDATE() WHERE id = ?',
+                f'UPDATE {_tbl("assistant_sessions")} SET page_context = ?, updated_at = {_now_sql()} WHERE id = ?',
                 (page_context[:255], existing['id'])
             )
             conn.commit()
@@ -690,14 +918,22 @@ def get_or_create_assistant_session(session_token, page_context='/'):
 
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('''
-        INSERT INTO dbo.assistant_sessions (session_token, page_context, state_json, message_count)
-        OUTPUT INSERTED.id
-        VALUES (?, ?, ?, 0)
-    ''', (session_token.strip(), (page_context or '/')[:255], '{}'))
-    session_id = cursor.fetchone()[0]
+    params = (session_token.strip(), (page_context or '/')[:255], '{}')
+    session_id = _insert_returning_id(
+        cursor,
+        '''
+            INSERT INTO dbo.assistant_sessions (session_token, page_context, state_json, message_count)
+            OUTPUT INSERTED.id
+            VALUES (?, ?, ?, 0)
+        ''',
+        '''
+            INSERT INTO assistant_sessions (session_token, page_context, state_json, message_count)
+            VALUES (?, ?, ?, 0)
+        ''',
+        params,
+    )
     conn.commit()
-    cursor.execute('SELECT * FROM dbo.assistant_sessions WHERE id = ?', (session_id,))
+    cursor.execute(f'SELECT * FROM {_tbl("assistant_sessions")} WHERE id = ?', (session_id,))
     row = _row_to_dict(cursor, cursor.fetchone())
     conn.close()
     return row
@@ -708,7 +944,7 @@ def update_assistant_session_state(session_id, state_json_str):
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(
-        'UPDATE dbo.assistant_sessions SET state_json = ?, updated_at = GETDATE() WHERE id = ?',
+        f'UPDATE {_tbl("assistant_sessions")} SET state_json = ?, updated_at = {_now_sql()} WHERE id = ?',
         (state_json_str, session_id)
     )
     conn.commit()
@@ -719,13 +955,13 @@ def link_assistant_session_inquiry(session_id, inquiry_id, visitor_name=None, vi
     """Associates a captured inquiry lead and visitor contact details with an assistant session."""
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('''
-        UPDATE dbo.assistant_sessions
+    cursor.execute(f'''
+        UPDATE {_tbl("assistant_sessions")}
         SET inquiry_id = ?,
             visitor_name = COALESCE(?, visitor_name),
             visitor_phone = COALESCE(?, visitor_phone),
             visitor_email = COALESCE(?, visitor_email),
-            updated_at = GETDATE()
+            updated_at = {_now_sql()}
         WHERE id = ?
     ''', (inquiry_id, visitor_name, visitor_phone, visitor_email, session_id))
     conn.commit()
@@ -733,17 +969,25 @@ def link_assistant_session_inquiry(session_id, inquiry_id, visitor_name=None, vi
 
 
 def add_assistant_message(session_id, role, content, intent=None, engine_mode='built-in', cards_json=None, quick_replies_json=None):
-    """Appends a chat turn to dbo.assistant_messages and increments session message_count."""
+    """Appends a chat turn to assistant_messages and increments session message_count."""
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('''
-        INSERT INTO dbo.assistant_messages (session_id, role, content, intent, engine_mode, cards_json, quick_replies_json)
-        OUTPUT INSERTED.id
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-    ''', (session_id, role, content, intent, engine_mode, cards_json, quick_replies_json))
-    msg_id = cursor.fetchone()[0]
+    params = (session_id, role, content, intent, engine_mode, cards_json, quick_replies_json)
+    msg_id = _insert_returning_id(
+        cursor,
+        '''
+            INSERT INTO dbo.assistant_messages (session_id, role, content, intent, engine_mode, cards_json, quick_replies_json)
+            OUTPUT INSERTED.id
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        ''',
+        '''
+            INSERT INTO assistant_messages (session_id, role, content, intent, engine_mode, cards_json, quick_replies_json)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        ''',
+        params,
+    )
     cursor.execute(
-        'UPDATE dbo.assistant_sessions SET message_count = message_count + 1, updated_at = GETDATE() WHERE id = ?',
+        f'UPDATE {_tbl("assistant_sessions")} SET message_count = message_count + 1, updated_at = {_now_sql()} WHERE id = ?',
         (session_id,)
     )
     conn.commit()
@@ -755,11 +999,19 @@ def get_assistant_messages(session_id, limit=100):
     """Returns chronological chat messages for an assistant session."""
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('''
-        SELECT TOP (?) * FROM dbo.assistant_messages
-        WHERE session_id = ?
-        ORDER BY id ASC
-    ''', (limit, session_id))
+    if get_db_backend() == 'mssql':
+        cursor.execute('''
+            SELECT TOP (?) * FROM dbo.assistant_messages
+            WHERE session_id = ?
+            ORDER BY id ASC
+        ''', (limit, session_id))
+    else:
+        cursor.execute('''
+            SELECT * FROM assistant_messages
+            WHERE session_id = ?
+            ORDER BY id ASC
+            LIMIT ?
+        ''', (session_id, limit))
     rows = _rows_to_dicts(cursor, cursor.fetchall())
     conn.close()
     return rows
@@ -769,13 +1021,23 @@ def get_all_assistant_sessions(limit=50):
     """Returns recent assistant chat sessions for the Admin Console."""
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('''
-        SELECT TOP (?) s.*,
-               (SELECT TOP 1 m.content FROM dbo.assistant_messages m WHERE m.session_id = s.id AND m.role = 'user' ORDER BY m.id DESC) AS last_user_message,
-               (SELECT TOP 1 m.intent FROM dbo.assistant_messages m WHERE m.session_id = s.id AND m.role = 'assistant' ORDER BY m.id DESC) AS last_intent
-        FROM dbo.assistant_sessions s
-        ORDER BY s.updated_at DESC, s.id DESC
-    ''', (limit,))
+    if get_db_backend() == 'mssql':
+        cursor.execute('''
+            SELECT TOP (?) s.*,
+                   (SELECT TOP 1 m.content FROM dbo.assistant_messages m WHERE m.session_id = s.id AND m.role = 'user' ORDER BY m.id DESC) AS last_user_message,
+                   (SELECT TOP 1 m.intent FROM dbo.assistant_messages m WHERE m.session_id = s.id AND m.role = 'assistant' ORDER BY m.id DESC) AS last_intent
+            FROM dbo.assistant_sessions s
+            ORDER BY s.updated_at DESC, s.id DESC
+        ''', (limit,))
+    else:
+        cursor.execute('''
+            SELECT s.*,
+                   (SELECT m.content FROM assistant_messages m WHERE m.session_id = s.id AND m.role = 'user' ORDER BY m.id DESC LIMIT 1) AS last_user_message,
+                   (SELECT m.intent FROM assistant_messages m WHERE m.session_id = s.id AND m.role = 'assistant' ORDER BY m.id DESC LIMIT 1) AS last_intent
+            FROM assistant_sessions s
+            ORDER BY s.updated_at DESC, s.id DESC
+            LIMIT ?
+        ''', (limit,))
     rows = _rows_to_dicts(cursor, cursor.fetchall())
     conn.close()
     return rows
@@ -785,13 +1047,16 @@ def get_assistant_stats():
     """Returns aggregate metrics for the AI Website Assistant."""
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('SELECT COUNT(*) FROM dbo.assistant_sessions')
+    sessions_t = _tbl('assistant_sessions')
+    messages_t = _tbl('assistant_messages')
+    inquiries_t = _tbl('inquiries')
+    cursor.execute(f'SELECT COUNT(*) FROM {sessions_t}')
     total_sessions = cursor.fetchone()[0]
-    cursor.execute('SELECT COUNT(*) FROM dbo.assistant_messages')
+    cursor.execute(f'SELECT COUNT(*) FROM {messages_t}')
     total_messages = cursor.fetchone()[0]
-    cursor.execute('SELECT COUNT(*) FROM dbo.assistant_sessions WHERE inquiry_id IS NOT NULL')
+    cursor.execute(f'SELECT COUNT(*) FROM {sessions_t} WHERE inquiry_id IS NOT NULL')
     leads_captured = cursor.fetchone()[0]
-    cursor.execute("SELECT COUNT(*) FROM dbo.inquiries WHERE source LIKE '%AI%'")
+    cursor.execute(f"SELECT COUNT(*) FROM {inquiries_t} WHERE source LIKE '%AI%'")
     ai_inquiries = cursor.fetchone()[0]
     conn.close()
     return {
@@ -803,4 +1068,4 @@ def get_assistant_stats():
 
 if __name__ == '__main__':
     init_db()
-    print("SQL Server database initialized successfully.")
+    print(f"Database initialized successfully using backend: {get_db_backend()}")
