@@ -3,11 +3,47 @@
    =================================================================== */
 
 document.addEventListener('DOMContentLoaded', function () {
+  initMobileNav();
   initCostCalculator();
   initPortfolioFilter();
   initContactQuickSelect();
   initWhatsAppWidget();
 });
+
+/* ---------------------------------------------------------
+   0. Mobile Navigation Auto-Close & UX
+   --------------------------------------------------------- */
+function initMobileNav() {
+  const navCollapse = document.getElementById('mainNavbar');
+  const toggler = document.querySelector('.navbar-toggler[data-bs-target="#mainNavbar"]');
+  if (!navCollapse || !toggler || typeof bootstrap === 'undefined') return;
+
+  const getInstance = () => bootstrap.Collapse.getOrCreateInstance(navCollapse, { toggle: false });
+
+  // Close mobile menu when any navigation link or action button inside it is clicked
+  navCollapse.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', function () {
+      if (window.innerWidth < 992 && navCollapse.classList.contains('show')) {
+        getInstance().hide();
+      }
+    });
+  });
+
+  // Close mobile menu when tapping outside the navbar
+  document.addEventListener('click', function (e) {
+    if (window.innerWidth >= 992 || !navCollapse.classList.contains('show')) return;
+    if (!navCollapse.contains(e.target) && !toggler.contains(e.target)) {
+      getInstance().hide();
+    }
+  });
+
+  // Close mobile menu on Escape key
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && navCollapse.classList.contains('show')) {
+      getInstance().hide();
+    }
+  });
+}
 
 /* ---------------------------------------------------------
    1. Interactive Website Cost Calculator

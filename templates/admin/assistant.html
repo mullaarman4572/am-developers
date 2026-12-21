@@ -136,14 +136,14 @@
 
           <div class="d-flex flex-column gap-3" style="max-height: 480px; overflow-y: auto;">
             {% for m in selected_messages %}
-              <div class="p-3 rounded {% if m.role == 'user' %}ms-auto bg-primary bg-opacity-20 border border-info border-opacity-25{% else %}me-auto bg-dark bg-opacity-75 border border-secondary border-opacity-25{% endif %}" style="max-width: 88%;">
-                <div class="d-flex justify-content-between align-items-center gap-3 mb-1" style="font-size: 0.72rem;">
+              <div class="p-3 rounded {% if m.role == 'user' %}ms-auto bg-primary bg-opacity-20 border border-info border-opacity-25{% else %}me-auto bg-dark bg-opacity-75 border border-secondary border-opacity-25{% endif %}" style="max-width: 92%;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1" style="font-size: 0.72rem;">
                   <strong class="{% if m.role == 'user' %}text-cyan{% else %}text-purple{% endif %}">
                     {{ 'Customer' if m.role == 'user' else 'AM AI Assistant' }}
                   </strong>
                   <span class="text-muted">{{ m.created_at[11:16] if m.created_at else '' }}</span>
                 </div>
-                <div class="small text-light" style="white-space: pre-wrap;">{{ m.content }}</div>
+                <div class="small text-light text-break" style="white-space: pre-wrap;">{{ m.content }}</div>
               </div>
             {% endfor %}
           </div>

@@ -30,7 +30,7 @@
 
   <!-- Admin Notification Top Bar (Visible when Admin is Logged In) -->
   {% if session.get('admin_logged_in') %}
-  <div class="py-2 px-3 d-flex flex-wrap justify-content-between align-items-center" style="background: linear-gradient(90deg, #0b1329 0%, #172554 50%, #0b1329 100%); border-bottom: 1px solid rgba(0, 242, 254, 0.4); font-size: 0.82rem; z-index: 1020; position: relative;">
+  <div class="py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: linear-gradient(90deg, #0b1329 0%, #172554 50%, #0b1329 100%); border-bottom: 1px solid rgba(0, 242, 254, 0.4); font-size: 0.82rem; z-index: 1020; position: relative;">
     <div class="d-flex align-items-center gap-2 flex-wrap">
       <span class="badge bg-cyan text-dark fw-bold px-2 py-1"><i class="bi bi-shield-lock-fill me-1"></i>ADMIN MODE</span>
       <span class="text-white">Logged in as <strong>{{ session.get('admin_user', 'admin') }}</strong></span>
@@ -46,7 +46,7 @@
       <span class="text-muted"><i class="bi bi-chat-dots me-1"></i>{{ inquiry_stats.messages }} Messages</span>
       {% endif %}
     </div>
-    <div class="d-flex align-items-center gap-3">
+    <div class="d-flex align-items-center gap-2 gap-sm-3 flex-wrap">
       <a href="{{ url_for('admin_inquiries') }}" class="btn btn-sm btn-gradient py-0 px-2" style="font-size: 0.78rem;">
         <i class="bi bi-eye-fill me-1"></i> See All Inquiries
       </a>
@@ -154,30 +154,30 @@
           <p class="text-muted mb-4">Connect immediately with the founders of <strong>AM Developers</strong> for instant answers, project estimates, or live consultation:</p>
           
           <div class="d-flex flex-column gap-3">
-            <a href="https://wa.me/918971987220?text=Hi%20AM%20Developers,%20I%20want%20to%20inquire%20about%20building%20a%20website%20for%20my%20business." target="_blank" class="btn btn-outline-glow text-start p-3 d-flex align-items-center justify-content-between">
-              <div class="d-flex align-items-center gap-3">
-                <div class="bg-success text-white rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+            <a href="https://wa.me/918971987220?text=Hi%20AM%20Developers,%20I%20want%20to%20inquire%20about%20building%20a%20website%20for%20my%20business." target="_blank" class="btn btn-outline-glow text-start p-3 d-flex align-items-center justify-content-between gap-2">
+              <div class="d-flex align-items-center gap-3 min-w-0">
+                <div class="bg-success text-white rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
                   <i class="bi bi-whatsapp fs-5"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <div class="fw-bold text-white">Line 1: 8971987220</div>
                   <div class="small text-cyan">Technical Lead &amp; Project Estimates</div>
                 </div>
               </div>
-              <i class="bi bi-chevron-right text-muted"></i>
+              <i class="bi bi-chevron-right text-muted flex-shrink-0"></i>
             </a>
 
-            <a href="https://wa.me/917821964008?text=Hi%20AM%20Developers,%20I%20want%20to%20inquire%20about%20building%20a%20website%20for%20my%20business." target="_blank" class="btn btn-outline-glow text-start p-3 d-flex align-items-center justify-content-between">
-              <div class="d-flex align-items-center gap-3">
-                <div class="bg-success text-white rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+            <a href="https://wa.me/917821964008?text=Hi%20AM%20Developers,%20I%20want%20to%20inquire%20about%20building%20a%20website%20for%20my%20business." target="_blank" class="btn btn-outline-glow text-start p-3 d-flex align-items-center justify-content-between gap-2">
+              <div class="d-flex align-items-center gap-3 min-w-0">
+                <div class="bg-success text-white rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
                   <i class="bi bi-whatsapp fs-5"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <div class="fw-bold text-white">Line 2: 7821964008</div>
                   <div class="small text-purple">Client Success &amp; Support</div>
                 </div>
               </div>
-              <i class="bi bi-chevron-right text-muted"></i>
+              <i class="bi bi-chevron-right text-muted flex-shrink-0"></i>
             </a>
           </div>
 
@@ -201,19 +201,19 @@
     <div id="amAiPanel" class="ai-assistant-panel d-none" role="dialog" aria-label="AM Developers AI Assistant">
       <!-- Header -->
       <div class="ai-panel-header">
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 min-w-0">
           <div class="ai-avatar-circle">
             <i class="bi bi-stars"></i>
           </div>
-          <div>
-            <div class="text-white fw-bold lh-sm" style="font-size: 0.95rem;">AM AI Assistant</div>
+          <div class="min-w-0">
+            <div class="text-white fw-bold lh-sm text-truncate" style="font-size: 0.95rem;">AM AI Assistant</div>
             <div class="d-flex align-items-center gap-1" style="font-size: 0.72rem;">
-              <span class="sync-beacon"></span>
-              <span class="text-cyan" id="amAiEngineLabel">Online • Instant Help</span>
+              <span class="sync-beacon flex-shrink-0"></span>
+              <span class="text-cyan text-truncate" id="amAiEngineLabel">Online • Instant Help</span>
             </div>
           </div>
         </div>
-        <div class="d-flex align-items-center gap-1">
+        <div class="d-flex align-items-center gap-1 flex-shrink-0">
           <button type="button" id="amAiVoiceOutBtn" class="ai-icon-btn" title="Toggle Spoken Replies">
             <i class="bi bi-volume-mute-fill"></i>
           </button>
@@ -352,11 +352,11 @@
       </div>
 
       <!-- Bottom Bar -->
-      <div class="d-flex flex-wrap justify-content-between align-items-center pt-4 small text-muted">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-4 small text-muted">
         <div>
           &copy; {{ current_year }} <strong>AM Developers</strong>. All rights reserved. Built with passion &amp; Python Flask.
         </div>
-        <div class="d-flex gap-3 mt-2 mt-md-0 align-items-center">
+        <div class="d-flex flex-wrap gap-2 gap-sm-3 align-items-center">
           <a href="{{ url_for('track_inquiry') }}" class="text-muted text-decoration-none hover-text-white">Track Inquiry</a>
           <a href="{{ url_for('contact') }}" class="text-muted text-decoration-none hover-text-white">Privacy</a>
           <a href="{{ url_for('contact') }}" class="text-muted text-decoration-none hover-text-white">Terms</a>

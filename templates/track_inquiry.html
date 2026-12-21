@@ -111,12 +111,12 @@
         <!-- Header & Status Pill -->
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 mb-4 border-bottom border-secondary border-opacity-25">
           <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
               <span class="badge-pill-cyan">INQUIRY REF #{{ current_inquiry.id }}</span>
               <span class="text-muted small">&bull; Submitted {{ current_inquiry.created_at[:16] if current_inquiry.created_at else 'Recently' }}</span>
             </div>
             <h3 class="text-white fw-black mb-1">{{ current_inquiry.service or 'Custom Web Development' }}</h3>
-            <div class="text-muted small">Client Name: <strong class="text-white">{{ current_inquiry.name }}</strong> | Phone: <strong class="text-white">{{ current_inquiry.phone }}</strong> {% if current_inquiry.email %}| Email: <strong class="text-cyan">{{ current_inquiry.email }}</strong>{% endif %}</div>
+            <div class="text-muted small text-break">Client Name: <strong class="text-white">{{ current_inquiry.name }}</strong> | Phone: <strong class="text-white">{{ current_inquiry.phone }}</strong> {% if current_inquiry.email %}| Email: <strong class="text-cyan">{{ current_inquiry.email }}</strong>{% endif %}</div>
           </div>
           <div>
             {% if current_inquiry.status == 'New' %}
@@ -141,26 +141,26 @@
 
         <!-- Visual Status Stepper -->
         <div class="p-3 mb-4 rounded-3 bg-dark bg-opacity-75 border border-secondary border-opacity-25">
-          <div class="d-flex justify-content-between text-center position-relative">
-            <div class="d-flex flex-column align-items-center flex-fill">
+          <div class="row g-3 text-center">
+            <div class="col-6 col-sm-3 d-flex flex-column align-items-center">
               <div class="rounded-circle d-flex align-items-center justify-content-center bg-cyan text-dark fw-bold mb-2 shadow-sm" style="width: 36px; height: 36px;">
                 <i class="bi bi-check-lg"></i>
               </div>
               <span class="small text-cyan fw-bold">1. Received</span>
             </div>
-            <div class="d-flex flex-column align-items-center flex-fill">
+            <div class="col-6 col-sm-3 d-flex flex-column align-items-center">
               <div class="rounded-circle d-flex align-items-center justify-content-center {% if current_inquiry.status in ['Contacted', 'Converted'] %}bg-cyan text-dark fw-bold{% else %}bg-secondary text-light{% endif %} mb-2" style="width: 36px; height: 36px;">
                 {% if current_inquiry.status in ['Contacted', 'Converted'] %}<i class="bi bi-check-lg"></i>{% else %}2{% endif %}
               </div>
               <span class="small {% if current_inquiry.status in ['Contacted', 'Converted'] %}text-cyan fw-bold{% else %}text-muted{% endif %}">2. Under Review</span>
             </div>
-            <div class="d-flex flex-column align-items-center flex-fill">
+            <div class="col-6 col-sm-3 d-flex flex-column align-items-center">
               <div class="rounded-circle d-flex align-items-center justify-content-center {% if current_inquiry.status in ['Contacted', 'Converted'] %}bg-cyan text-dark fw-bold{% else %}bg-secondary text-light{% endif %} mb-2" style="width: 36px; height: 36px;">
                 {% if current_inquiry.status in ['Contacted', 'Converted'] %}<i class="bi bi-chat-quote-fill"></i>{% else %}3{% endif %}
               </div>
               <span class="small {% if current_inquiry.status in ['Contacted', 'Converted'] %}text-cyan fw-bold{% else %}text-muted{% endif %}">3. Contact &amp; Quote</span>
             </div>
-            <div class="d-flex flex-column align-items-center flex-fill">
+            <div class="col-6 col-sm-3 d-flex flex-column align-items-center">
               <div class="rounded-circle d-flex align-items-center justify-content-center {% if current_inquiry.status == 'Converted' %}bg-success text-white fw-bold{% else %}bg-secondary text-light{% endif %} mb-2" style="width: 36px; height: 36px;">
                 {% if current_inquiry.status == 'Converted' %}<i class="bi bi-rocket-takeoff-fill"></i>{% else %}4{% endif %}
               </div>
@@ -182,7 +182,7 @@
             <div class="p-3 rounded bg-dark bg-opacity-60 border border-secondary border-opacity-25 h-100">
               <div class="text-muted small mb-1">Direct Founder Assistance</div>
               <div class="text-white fw-semibold small mb-2">Speak with our technical leads anytime:</div>
-              <div class="d-flex gap-2">
+              <div class="d-flex flex-wrap gap-2">
                 <a href="https://wa.me/918971987220?text=Hi%20AM%20Developers,%20I'm%20tracking%20Inquiry%20%23{{ current_inquiry.id }}" target="_blank" class="btn btn-sm btn-whatsapp">
                   <i class="bi bi-whatsapp me-1"></i> WhatsApp
                 </a>
@@ -203,12 +203,12 @@
 
         <!-- Messages Section: Sent to customer's email and visible here -->
         <div class="mt-5 pt-3 border-top border-secondary border-opacity-25">
-          <div class="d-flex justify-content-between align-items-center mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
             <div>
               <span class="badge-pill-purple mb-1">LIVE MESSAGES &amp; EMAIL UPDATES</span>
               <h4 class="text-white fw-bold mb-0">Communication Thread ({{ inquiry_messages|length }})</h4>
             </div>
-            <span class="badge bg-secondary bg-opacity-50 text-cyan small border border-info border-opacity-25 px-3 py-2">
+            <span class="badge bg-secondary bg-opacity-50 text-cyan small border border-info border-opacity-25 px-3 py-2 text-wrap text-start">
               <i class="bi bi-envelope-check-fill me-1"></i> Messages sent to your email are visible here
             </span>
           </div>
@@ -218,15 +218,15 @@
             {% for msg in inquiry_messages %}
               {% if msg.sender == 'admin' %}
                 <!-- Admin Message (Sent to customer's email) -->
-                <div class="p-4 rounded-3 border border-info border-opacity-30" style="background: rgba(10, 15, 36, 0.95); box-shadow: 0 4px 20px rgba(0, 242, 254, 0.08);">
+                <div class="p-3 p-md-4 rounded-3 border border-info border-opacity-30" style="background: rgba(10, 15, 36, 0.95); box-shadow: 0 4px 20px rgba(0, 242, 254, 0.08);">
                   <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
-                    <div class="d-flex align-items-center gap-2">
-                      <div class="bg-cyan text-dark rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 32px; height: 32px; font-size: 0.85rem;">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                      <div class="bg-cyan text-dark rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width: 32px; height: 32px; font-size: 0.85rem;">
                         AM
                       </div>
-                      <div>
-                        <span class="text-white fw-bold">{{ msg.sender_name or 'AM Developers Founder Team' }}</span>
-                        <span class="badge bg-info bg-opacity-20 text-cyan border border-info border-opacity-25 ms-2 small">
+                      <div class="min-w-0">
+                        <span class="text-white fw-bold d-block d-sm-inline">{{ msg.sender_name or 'AM Developers Founder Team' }}</span>
+                        <span class="badge bg-info bg-opacity-20 text-cyan border border-info border-opacity-25 ms-sm-2 small text-break text-start d-inline-block mt-1 mt-sm-0">
                           <i class="bi bi-envelope-at-fill me-1"></i> Sent to {{ msg.recipient_email or current_inquiry.email }}
                         </span>
                       </div>
@@ -235,27 +235,27 @@
                   </div>
 
                   {% if msg.subject %}
-                    <h6 class="text-cyan fw-bold mt-2 mb-2">{{ msg.subject }}</h6>
+                    <h6 class="text-cyan fw-bold mt-2 mb-2 text-break">{{ msg.subject }}</h6>
                   {% endif %}
 
-                  <div class="text-light p-3 rounded bg-dark bg-opacity-60 border border-secondary border-opacity-15 small" style="white-space: pre-wrap; line-height: 1.65;">{{ msg.message }}</div>
+                  <div class="text-light p-3 rounded bg-dark bg-opacity-60 border border-secondary border-opacity-15 small text-break" style="white-space: pre-wrap; line-height: 1.65;">{{ msg.message }}</div>
                 </div>
               {% else %}
                 <!-- Customer Reply Message -->
-                <div class="p-4 rounded-3 border border-secondary border-opacity-30 ms-md-4" style="background: rgba(22, 33, 62, 0.7);">
+                <div class="p-3 p-md-4 rounded-3 border border-secondary border-opacity-30 ms-md-4" style="background: rgba(22, 33, 62, 0.7);">
                   <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
-                    <div class="d-flex align-items-center gap-2">
-                      <div class="bg-purple text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 32px; height: 32px; font-size: 0.85rem;">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                      <div class="bg-purple text-white rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width: 32px; height: 32px; font-size: 0.85rem;">
                         YOU
                       </div>
-                      <div>
+                      <div class="min-w-0">
                         <span class="text-white fw-bold">{{ current_inquiry.name }}</span>
                         <span class="badge bg-secondary ms-2 small">Client Note</span>
                       </div>
                     </div>
                     <span class="text-muted small"><i class="bi bi-clock me-1"></i>{{ msg.created_at[:16] if msg.created_at else 'Recent' }}</span>
                   </div>
-                  <div class="text-light p-3 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-10 small" style="white-space: pre-wrap; line-height: 1.65;">{{ msg.message }}</div>
+                  <div class="text-light p-3 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-10 small text-break" style="white-space: pre-wrap; line-height: 1.65;">{{ msg.message }}</div>
                 </div>
               {% endif %}
             {% else %}
@@ -299,7 +299,7 @@
         <p class="text-muted small mx-auto mb-4" style="max-width: 480px;">
           We couldn't find any inquiries matching <strong>"{{ search_query }}"</strong>. Please check that you entered the correct email address or phone number used when submitting.
         </p>
-        <div class="d-flex justify-content-center gap-3">
+        <div class="d-flex flex-wrap justify-content-center gap-3">
           <a href="{{ url_for('contact') }}" class="btn btn-gradient">
             <i class="bi bi-pencil-square me-1"></i> Submit a New Inquiry
           </a>

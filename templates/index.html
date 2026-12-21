@@ -9,12 +9,12 @@
      ================================================================= -->
 <section class="hero-section position-relative overflow-hidden">
   <div class="container position-relative" style="z-index: 2;">
-    <div class="row align-items-center g-5">
+    <div class="row align-items-center g-4 g-lg-5">
       
       <!-- Left Column: Copy & CTAs -->
       <div class="col-lg-6 text-center text-lg-start">
         
-        <div class="d-inline-flex align-items-center gap-2 mb-3">
+        <div class="d-inline-flex flex-wrap justify-content-center justify-content-lg-start align-items-center gap-2 mb-3">
           <span class="badge-pill-cyan">
             <span class="pulse-dot"></span> TOP-RATED WEB AGENCY
           </span>
@@ -72,14 +72,14 @@
             </div>
 
             <!-- Floating Top Badges -->
-            <div class="position-absolute top-0 start-0 m-3 d-flex align-items-center gap-2 z-2">
+            <div class="position-absolute top-0 start-0 m-3 d-flex align-items-center gap-2 z-2 mockup-badge-top-left">
               <div class="px-3 py-1 rounded-pill glass-badge d-flex align-items-center gap-2 border border-cyan border-opacity-50 shadow-sm">
                 <span class="pulse-dot" style="background: #10b981;"></span>
                 <span class="small text-white fw-bold" style="font-size: 0.76rem;">⚡ 99+ Performance</span>
               </div>
             </div>
 
-            <div class="position-absolute top-0 end-0 m-3 d-flex align-items-center gap-2 z-2">
+            <div class="position-absolute top-0 end-0 m-3 d-flex align-items-center gap-2 z-2 mockup-badge-top-right">
               <div class="px-3 py-1 rounded-pill glass-badge d-flex align-items-center gap-2 border border-purple border-opacity-50 shadow-sm">
                 <i class="bi bi-arrow-repeat text-cyan spin-slow" id="badgeSpinIcon"></i>
                 <span class="small text-white fw-bold" style="font-size: 0.76rem;">360° Interactive</span>
@@ -136,42 +136,42 @@
     </div>
 
     <!-- Stats & Highlights Counter Strip -->
-    <div class="row g-4 mt-5 pt-4 border-top border-secondary border-opacity-25 text-center text-md-start">
+    <div class="row g-3 g-md-4 mt-4 mt-md-5 pt-4 border-top border-secondary border-opacity-25 text-center text-md-start">
       <div class="col-6 col-md-3">
-        <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-3">
+        <div class="d-flex flex-column flex-sm-row align-items-center justify-content-center justify-content-md-start gap-2 gap-sm-3">
           <div class="fs-1 text-cyan"><i class="bi bi-speedometer2"></i></div>
           <div>
-            <h3 class="h4 text-white fw-black mb-0">3 - 5 Days</h3>
+            <h3 class="h5 h4-sm text-white fw-black mb-0">3 - 5 Days</h3>
             <span class="small text-muted">Lightning Delivery</span>
           </div>
         </div>
       </div>
 
       <div class="col-6 col-md-3">
-        <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-3">
+        <div class="d-flex flex-column flex-sm-row align-items-center justify-content-center justify-content-md-start gap-2 gap-sm-3">
           <div class="fs-1 text-purple"><i class="bi bi-currency-rupee"></i></div>
           <div>
-            <h3 class="h4 text-white fw-black mb-0">₹2,999</h3>
+            <h3 class="h5 h4-sm text-white fw-black mb-0">₹2,999</h3>
             <span class="small text-muted">Budget-Friendly Plans</span>
           </div>
         </div>
       </div>
 
       <div class="col-6 col-md-3">
-        <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-3">
+        <div class="d-flex flex-column flex-sm-row align-items-center justify-content-center justify-content-md-start gap-2 gap-sm-3">
           <div class="fs-1 text-success"><i class="bi bi-phone-fill"></i></div>
           <div>
-            <h3 class="h4 text-white fw-black mb-0">100% Mobile</h3>
+            <h3 class="h5 h4-sm text-white fw-black mb-0">100% Mobile</h3>
             <span class="small text-muted">Flawless on Phones</span>
           </div>
         </div>
       </div>
 
       <div class="col-6 col-md-3">
-        <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-3">
+        <div class="d-flex flex-column flex-sm-row align-items-center justify-content-center justify-content-md-start gap-2 gap-sm-3">
           <div class="fs-1 text-cyan"><i class="bi bi-whatsapp"></i></div>
           <div>
-            <h3 class="h4 text-white fw-black mb-0">WhatsApp Sync</h3>
+            <h3 class="h5 h4-sm text-white fw-black mb-0">WhatsApp Sync</h3>
             <span class="small text-muted">Instant Order Inquiries</span>
           </div>
         </div>
@@ -538,7 +538,7 @@
           </div>
           <div class="portfolio-body">
             <div>
-              <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-2">
                 <span class="badge-pill-purple py-1 px-2" style="font-size: 0.72rem;">{{ project.category }}</span>
                 <span class="small text-muted">{{ project.client }}</span>
               </div>
@@ -862,8 +862,8 @@
      ================================================================= -->
 <section id="contactSection" class="py-5 my-4 position-relative">
   <div class="container">
-    <div class="glass-card p-4 p-lg-5" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 27, 75, 0.95) 100%); border-color: var(--cyan-primary);">
-      <div class="row g-5 align-items-center">
+    <div class="glass-card p-3 p-sm-4 p-lg-5" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 27, 75, 0.95) 100%); border-color: var(--cyan-primary);">
+      <div class="row g-4 g-lg-5 align-items-center">
         
         <div class="col-lg-6">
           <span class="badge-pill-cyan mb-3">GET IN TOUCH TODAY</span>
@@ -874,30 +874,30 @@
 
           <div class="d-flex flex-column gap-3">
             <div class="d-flex align-items-center gap-3">
-              <div class="bg-cyan bg-opacity-10 text-cyan rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+              <div class="bg-cyan bg-opacity-10 text-cyan rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
                 <i class="bi bi-telephone-fill fs-5"></i>
               </div>
-              <div>
+              <div class="min-w-0">
                 <div class="small text-muted">Primary Contact Line</div>
                 <a href="tel:8971987220" class="text-white fw-bold text-decoration-none fs-5">8971987220</a>
               </div>
             </div>
 
             <div class="d-flex align-items-center gap-3">
-              <div class="bg-purple bg-opacity-10 text-purple rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+              <div class="bg-purple bg-opacity-10 text-purple rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
                 <i class="bi bi-telephone-fill fs-5"></i>
               </div>
-              <div>
+              <div class="min-w-0">
                 <div class="small text-muted">Secondary Founder Line</div>
                 <a href="tel:7821964008" class="text-white fw-bold text-decoration-none fs-5">7821964008</a>
               </div>
             </div>
 
             <div class="d-flex align-items-center gap-3">
-              <div class="bg-success bg-opacity-10 text-success rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+              <div class="bg-success bg-opacity-10 text-success rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
                 <i class="bi bi-whatsapp fs-5"></i>
               </div>
-              <div>
+              <div class="min-w-0">
                 <div class="small text-muted">WhatsApp Inquiry Link</div>
                 <a href="https://wa.me/918971987220?text=Hi%20AM%20Developers,%20I'd%20like%20to%20get%20started%20on%20my%20website" target="_blank" class="text-success fw-bold text-decoration-none fs-5">Direct WhatsApp Chat</a>
               </div>
@@ -906,7 +906,7 @@
         </div>
 
         <div class="col-lg-6">
-          <div class="p-4 rounded-4 bg-dark bg-opacity-75 border border-secondary border-opacity-25">
+          <div class="p-3 p-sm-4 rounded-4 bg-dark bg-opacity-75 border border-secondary border-opacity-25">
             <h4 class="text-white fw-bold mb-3">Send Project Inquiry</h4>
             <form action="{{ url_for('submit_inquiry') }}" method="POST">
               <input type="hidden" name="source" value="Homepage Quick Form">
