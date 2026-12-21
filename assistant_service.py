@@ -37,7 +37,7 @@ AGENCY_KNOWLEDGE = {
             "support": "60 Days Priority Support",
             "best_for": "Established businesses seeking consistent leads and strong local SEO",
             "highlights": [
-                "Modern Cyan/Purple Neon or Custom Branding",
+                "Custom Dark / Brand-Matched UI Design",
                 "Interactive Quote/Cost Calculator",
                 "Local SEO & Google Search Console Setup",
                 "Blazing-Fast Speed Optimization",
@@ -74,8 +74,8 @@ AGENCY_KNOWLEDGE = {
     "calculator": {
         "types": {
             "starter": {"name": "Starter Business Website", "price": 2999, "days": 4},
-            "pro": {"name": "Professional Business Website", "price": 4999, "days": 5},
-            "ecommerce": {"name": "E-Commerce Online Store", "price": 7999, "days": 7},
+            "pro": {"name": "Growth / Pro Business Website", "price": 5499, "days": 5},
+            "ecommerce": {"name": "E-Commerce Online Store", "price": 9999, "days": 7},
             "custom": {"name": "Custom Web Application", "price": 12999, "days": 10},
         },
         "pages": {

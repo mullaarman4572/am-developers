@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}AM Developers | Modern Web Development Agency - Websites from ₹2,999{% endblock %}
+{% block title %}AM Developers | Custom Web Development Agency - Packages from ₹2,999{% endblock %}
 
 {% block content %}
 
@@ -16,7 +16,7 @@
         
         <div class="d-inline-flex flex-wrap justify-content-center justify-content-lg-start align-items-center gap-2 mb-3">
           <span class="badge-pill-cyan">
-            <span class="pulse-dot"></span> TOP-RATED WEB AGENCY
+            <span class="pulse-dot"></span> CUSTOM WEB DEVELOPMENT AGENCY
           </span>
           <span class="badge-pill-purple">
             <i class="bi bi-tag-fill"></i> Packages from ₹2,999
@@ -24,20 +24,20 @@
         </div>
 
         <h1 class="hero-headline text-white mb-4">
-          Turn Your Ideas into a <span class="text-gradient">Modern Website</span> That Brings New Clients.
+          High-Performance <span class="text-gradient">Custom Websites</span> Built to Grow Your Business.
         </h1>
 
         <p class="text-muted fs-5 mb-4 pe-lg-4">
-          We build stunning, ultra-fast, and mobile-friendly websites for growing businesses, startups, and stores. Delivered in just <strong>3 to 5 days</strong> with zero hidden fees and direct WhatsApp support.
+          AM Developers designs and engineers responsive business websites, e-commerce stores, and Python Flask web applications — delivered in <strong>3 to 7 days</strong> with transparent pricing and direct founder support.
         </p>
 
         <!-- CTA Buttons -->
         <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3 mb-4">
-          <a href="#pricingSection" class="btn btn-gradient">
-            <i class="bi bi-rocket-takeoff-fill"></i> Get Started
+          <a href="#contactSection" class="btn btn-gradient">
+            <i class="bi bi-calendar-check-fill"></i> Book Free Consultation
           </a>
           <a href="#portfolioSection" class="btn btn-outline-glow">
-            <i class="bi bi-folder-check"></i> View Our Work
+            <i class="bi bi-folder-check"></i> View Case Studies
           </a>
           <a href="#calculatorSection" class="btn btn-outline-glow text-cyan">
             <i class="bi bi-calculator"></i> Cost Calculator
@@ -53,7 +53,7 @@
         <div class="hero-mockup-wrapper text-center position-relative" id="heroMockupContainer">
           
           <!-- Outer Ambient Glow -->
-          <div class="position-absolute top-50 start-50 translate-middle w-100 h-100" style="background: radial-gradient(circle, rgba(0, 242, 254, 0.22) 0%, rgba(139, 92, 246, 0.18) 45%, transparent 70%); filter: blur(50px); z-index: 0; pointer-events: none;"></div>
+          <div class="position-absolute top-50 start-50 translate-middle w-100 h-100 hero-ambient-glow"></div>
 
           <!-- Main 360 Interactive Device Showcase Card -->
           <div class="mockup-360-card border border-secondary border-opacity-50 position-relative overflow-hidden" id="mockupCard">
@@ -223,9 +223,9 @@
 
       <!-- Service 2: E-Commerce Websites -->
       <div class="col-lg-3 col-md-6">
-        <div class="glass-card service-card" style="border-color: rgba(0, 242, 254, 0.25);">
+        <div class="glass-card service-card" style="border-color: rgba(255, 23, 68, 0.35);">
           <div>
-            <div class="service-icon-box" style="background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(168, 85, 247, 0.2));">
+            <div class="service-icon-box" style="background: linear-gradient(135deg, rgba(255, 23, 68, 0.18), rgba(201, 0, 53, 0.22));">
               <i class="bi bi-bag-heart-fill"></i>
             </div>
             <h3>E-Commerce Stores</h3>
@@ -240,7 +240,7 @@
             </ul>
           </div>
           <div class="pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
-            <span class="text-purple fw-bold">From ₹7,999</span>
+            <span class="text-purple fw-bold">From ₹9,999</span>
             <a href="{{ url_for('services') }}#ecommerce" class="text-white text-decoration-none small fw-semibold">Learn More <i class="bi bi-arrow-right"></i></a>
           </div>
         </div>
@@ -348,24 +348,24 @@
               </div>
 
               <div class="col-sm-6">
-                <div class="calc-option-box calc-type-option" data-price="4999" data-days="5" data-name="Professional Business Website">
+                <div class="calc-option-box calc-type-option" data-price="5499" data-days="5" data-name="Growth / Pro Business Website">
                   <div class="d-flex justify-content-between align-items-start mb-2">
-                    <span class="fw-bold text-white">Pro Business</span>
+                    <span class="fw-bold text-white">Growth / Pro</span>
                     <span class="badge bg-primary">Popular</span>
                   </div>
-                  <p class="small text-muted mb-2">Multi-page corporate website with custom branding.</p>
-                  <div class="text-cyan fw-bold">₹4,999</div>
+                  <p class="small text-muted mb-2">Multi-page business website with custom branding &amp; SEO.</p>
+                  <div class="text-cyan fw-bold">₹5,499</div>
                 </div>
               </div>
 
               <div class="col-sm-6">
-                <div class="calc-option-box calc-type-option" data-price="7999" data-days="7" data-name="E-Commerce Online Store">
+                <div class="calc-option-box calc-type-option" data-price="9999" data-days="7" data-name="E-Commerce Online Store">
                   <div class="d-flex justify-content-between align-items-start mb-2">
                     <span class="fw-bold text-white">E-Commerce Store</span>
                     <span class="badge bg-success">Sales</span>
                   </div>
                   <p class="small text-muted mb-2">Product catalog, cart, and WhatsApp order checkout.</p>
-                  <div class="text-purple fw-bold">₹7,999</div>
+                  <div class="text-purple fw-bold">₹9,999</div>
                 </div>
               </div>
 
@@ -529,10 +529,10 @@
       <div class="col-lg-4 col-md-6">
         <div class="glass-card portfolio-card">
           <div class="portfolio-img-box">
-            <img src="{{ project.image_url }}" alt="{{ project.title }}">
+            <img src="{{ project.image_url }}" alt="{{ project.title }} — {{ project.category }} project mockup" loading="lazy">
             <div class="portfolio-overlay">
-              <a href="{{ project.live_url }}" target="_blank" class="btn btn-gradient btn-sm">
-                <i class="bi bi-eye-fill"></i> View Details
+              <a href="{{ project.live_url }}" target="_blank" rel="noopener" class="btn btn-gradient btn-sm">
+                <i class="bi bi-whatsapp"></i> Request Demo
               </a>
             </div>
           </div>
@@ -561,6 +561,59 @@
       {% endfor %}
     </div>
 
+  </div>
+</section>
+
+<!-- =================================================================
+     04B. 7-STEP DEVELOPMENT PROCESS
+     ================================================================= -->
+<section id="processSection" class="py-5 my-4 section-surface-alt">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-badge badge-pill-cyan">OUR WORKFLOW</span>
+      <h2 class="section-title text-white">From Discovery to Launch &amp; Support</h2>
+      <p class="section-subtitle">
+        Every project follows a clear 7-step agency process so you always know what comes next.
+      </p>
+    </div>
+
+    <div class="process-grid">
+      <div class="process-step-card">
+        <div class="process-step-num">01</div>
+        <h5>Discovery</h5>
+        <p>Understand your business goals, audience, and site requirements.</p>
+      </div>
+      <div class="process-step-card">
+        <div class="process-step-num">02</div>
+        <h5>Planning</h5>
+        <p>Lock sitemap, scope, milestone pricing, and delivery schedule.</p>
+      </div>
+      <div class="process-step-card">
+        <div class="process-step-num">03</div>
+        <h5>UI/UX Design</h5>
+        <p>Craft clean, conversion-focused dark or brand-matched layouts.</p>
+      </div>
+      <div class="process-step-card">
+        <div class="process-step-num">04</div>
+        <h5>Development</h5>
+        <p>Build responsive frontend, forms, and Python Flask backend logic.</p>
+      </div>
+      <div class="process-step-card">
+        <div class="process-step-num">05</div>
+        <h5>Testing</h5>
+        <p>Verify mobile breakpoints, links, forms, and loading performance.</p>
+      </div>
+      <div class="process-step-card">
+        <div class="process-step-num">06</div>
+        <h5>Launch</h5>
+        <p>Connect domain, SSL, deployment, and live WhatsApp inquiries.</p>
+      </div>
+      <div class="process-step-card" style="border-color: rgba(255, 23, 68, 0.4);">
+        <div class="process-step-num">07</div>
+        <h5>Support</h5>
+        <p>Free post-launch warranty window with direct founder assistance.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -631,7 +684,7 @@
 
             <ul class="pricing-checklist">
               <li><i class="bi bi-check-circle-fill"></i> <strong>Up to 7 Custom Designed Pages</strong></li>
-              <li><i class="bi bi-check-circle-fill"></i> Modern Cyan/Purple Neon Aesthetic</li>
+              <li><i class="bi bi-check-circle-fill"></i> Custom Dark Obsidian / Brand-Matched UI</li>
               <li><i class="bi bi-check-circle-fill"></i> Interactive Quote/Cost Calculator</li>
               <li><i class="bi bi-check-circle-fill"></i> WhatsApp Lead Routing (Dual numbers)</li>
               <li><i class="bi bi-check-circle-fill"></i> Advanced Local SEO &amp; Meta Tags</li>
@@ -670,7 +723,7 @@
               <li><i class="bi bi-check-circle-fill"></i> WhatsApp 1-Click Order Generation</li>
               <li><i class="bi bi-check-circle-fill"></i> UPI &amp; Online Payment Gateway</li>
               <li><i class="bi bi-check-circle-fill"></i> Admin Panel for Products &amp; Prices</li>
-              <li><i class="bi bi-check-circle-fill"></i> Customer Order Management (SQLite)</li>
+              <li><i class="bi bi-check-circle-fill"></i> Customer Order Management (SQL Database)</li>
               <li><i class="bi bi-check-circle-fill"></i> Discount Coupon Codes Feature</li>
               <li><i class="bi bi-check-circle-fill"></i> 90 Days Dedicated Support</li>
             </ul>
@@ -686,89 +739,73 @@
 
     </div>
 
-    <!-- Need custom quote footer banner -->
-    <div class="text-center mt-5">
-      <p class="text-muted small">
-        Need custom API integrations, mobile app conversion, or specialized backends? 
-        <a href="{{ url_for('contact') }}" class="text-cyan fw-bold text-decoration-none">Contact our team for a tailored quote</a> or call <a href="tel:7821964008" class="text-white fw-bold text-decoration-none">7821964008</a>.
-      </p>
+    <!-- Pricing Policy & Custom Quote Banner -->
+    <div class="policy-box mt-5">
+      <div class="row g-3 align-items-center small text-muted">
+        <div class="col-lg-9">
+          <strong class="text-white"><i class="bi bi-shield-check text-cyan me-1"></i> Transparent Scope &amp; Renewals:</strong>
+          Prices are one-time design &amp; development fees with 50% advance / 50% on final review. Domain registration, cloud hosting renewals, paid APIs, and post-warranty maintenance are billed separately at actual cost — you keep 100% ownership.
+        </div>
+        <div class="col-lg-3 text-lg-end">
+          <a href="{{ url_for('pricing') }}" class="text-cyan fw-bold text-decoration-none">Full Pricing Terms &rarr;</a>
+        </div>
+      </div>
     </div>
 
   </div>
 </section>
 
 <!-- =================================================================
-     06. CLIENT TESTIMONIALS
+     06. TRUST & TRANSPARENCY (NO FABRICATED REVIEWS)
      ================================================================= -->
-<section class="py-5 my-4">
+<section class="py-5 my-4 section-surface-alt">
   <div class="container">
     <div class="text-center mb-5">
-      <span class="section-badge badge-pill-cyan">TESTIMONIALS</span>
-      <h2 class="section-title text-white">What Our Clients Say</h2>
+      <span class="section-badge badge-pill-cyan">WHY AM DEVELOPERS</span>
+      <h2 class="section-title text-white">Built on Transparency &amp; Engineering Standards</h2>
       <p class="section-subtitle">
-        Real feedback from business owners who trusted AM Developers.
+        No fake awards, no fabricated quotes — just clear pricing, direct founder communication, and working code you can inspect.
       </p>
     </div>
 
     <div class="row g-4">
-      
-      <!-- Review 1 -->
-      <div class="col-md-4">
-        <div class="glass-card testimonial-card">
-          <div class="d-flex align-items-center gap-1 text-warning mb-3">
-            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-          </div>
-          <p class="text-muted small mb-4">
-            "AM Developers built our online ordering store for Star Bakery in just 4 days. The WhatsApp order feature is brilliant — customers select their cake and it sends us an exact order summary directly on WhatsApp! Our sales increased immediately."
-          </p>
-          <div class="d-flex align-items-center gap-3">
-            <div class="testimonial-avatar">SB</div>
-            <div>
-              <div class="fw-bold text-white">Farhan Qureshi</div>
-              <div class="small text-cyan">Owner, Star Bakery &amp; Cafe</div>
-            </div>
-          </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="glass-card trust-card">
+          <div class="trust-icon"><i class="bi bi-person-badge-fill"></i></div>
+          <h5 class="text-white fw-bold mb-2">Direct Founder Access</h5>
+          <p class="small text-muted mb-0">Speak directly with the developers building your website via call or WhatsApp — no middlemen.</p>
         </div>
       </div>
 
-      <!-- Review 2 -->
-      <div class="col-md-4">
-        <div class="glass-card testimonial-card" style="border-color: rgba(0, 242, 254, 0.25);">
-          <div class="d-flex align-items-center gap-1 text-warning mb-3">
-            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-          </div>
-          <p class="text-muted small mb-4">
-            "I needed a high-impact gym portal with class schedules and membership plans. AM Developers delivered beyond my expectations. The neon dark theme fits our fitness brand perfectly and the mobile speed is top notch."
-          </p>
-          <div class="d-flex align-items-center gap-3">
-            <div class="testimonial-avatar" style="background: linear-gradient(135deg, #10b981, #06b6d4);">EF</div>
-            <div>
-              <div class="fw-bold text-white">Vikram Rathore</div>
-              <div class="small text-purple">Founder, Evolve Fitness Hub</div>
-            </div>
-          </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="glass-card trust-card">
+          <div class="trust-icon"><i class="bi bi-receipt-cutoff"></i></div>
+          <h5 class="text-white fw-bold mb-2">Clear Milestone Billing</h5>
+          <p class="small text-muted mb-0">50% advance to begin, 50% only after you review the finished site. Domain &amp; hosting renewals clearly separated.</p>
         </div>
       </div>
 
-      <!-- Review 3 -->
-      <div class="col-md-4">
-        <div class="glass-card testimonial-card">
-          <div class="d-flex align-items-center gap-1 text-warning mb-3">
-            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-          </div>
-          <p class="text-muted small mb-4">
-            "Affordable pricing with agency quality. What I loved most is that both founders were personally available on phone and WhatsApp (8971987220 &amp; 7821964008) whenever I had questions. Highly recommended!"
-          </p>
-          <div class="d-flex align-items-center gap-3">
-            <div class="testimonial-avatar" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">MK</div>
-            <div>
-              <div class="fw-bold text-white">Meera Kulkarni</div>
-              <div class="small text-cyan">Director, Nexus Tech Consultancy</div>
-            </div>
-          </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="glass-card trust-card">
+          <div class="trust-icon"><i class="bi bi-phone-fill"></i></div>
+          <h5 class="text-white fw-bold mb-2">Mobile-First Delivery</h5>
+          <p class="small text-muted mb-0">Every build is tested across phone, tablet, and desktop breakpoints before handover.</p>
         </div>
       </div>
 
+      <div class="col-md-6 col-lg-3">
+        <div class="glass-card trust-card">
+          <div class="trust-icon"><i class="bi bi-code-square"></i></div>
+          <h5 class="text-white fw-bold mb-2">Modern Tech Stack</h5>
+          <p class="small text-muted mb-0">Built with Python Flask, SQL databases, Bootstrap 5, responsive CSS, and clean WhatsApp/email integration.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-4 pt-2">
+      <a href="https://wa.me/918971987220?text=Hi%20AM%20Developers,%20can%20you%20share%20live%20demos%20or%20client%20references?" target="_blank" rel="noopener" class="btn btn-outline-glow btn-sm">
+        <i class="bi bi-whatsapp text-success me-1"></i> Request Live Project Demos &amp; References
+      </a>
     </div>
   </div>
 </section>
@@ -862,7 +899,7 @@
      ================================================================= -->
 <section id="contactSection" class="py-5 my-4 position-relative">
   <div class="container">
-    <div class="glass-card p-3 p-sm-4 p-lg-5" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 27, 75, 0.95) 100%); border-color: var(--cyan-primary);">
+    <div class="glass-card p-3 p-sm-4 p-lg-5" style="background: linear-gradient(135deg, rgba(18, 18, 22, 0.96) 0%, rgba(34, 8, 14, 0.96) 100%); border-color: var(--cyan-primary);">
       <div class="row g-4 g-lg-5 align-items-center">
         
         <div class="col-lg-6">

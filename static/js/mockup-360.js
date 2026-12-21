@@ -103,7 +103,7 @@
     // Subtle Top Navigation Bar
     ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
     ctx.fillRect(0, 0, w, 58);
-    ctx.strokeStyle = 'rgba(0, 242, 254, 0.2)';
+    ctx.strokeStyle = 'rgba(255, 23, 68, 0.2)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(0, 58);
@@ -128,7 +128,7 @@
     ctx.font = 'bold 22px Inter, sans-serif';
     ctx.fillStyle = '#ffffff';
     ctx.fillText('AM', 100, 36);
-    ctx.fillStyle = '#00f2fe';
+    ctx.fillStyle = '#FF1744';
     ctx.fillText('Developers', 138, 36);
 
     // Nav items
@@ -141,13 +141,13 @@
 
     // Nav CTA
     const ctaGrad = ctx.createLinearGradient(980, 0, 1140, 0);
-    ctaGrad.addColorStop(0, '#00f2fe');
-    ctaGrad.addColorStop(1, '#8b5cf6');
+    ctaGrad.addColorStop(0, '#FF1744');
+    ctaGrad.addColorStop(1, '#C90035');
     ctx.fillStyle = ctaGrad;
     roundRect(ctx, 980, 14, 150, 32, 16);
     ctx.fill();
     ctx.font = 'bold 13px Inter, sans-serif';
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = '#101012';
     ctx.fillText('Contact Us →', 1015, 35);
 
     // Hero headline section
@@ -156,7 +156,7 @@
     ctx.fillText('AM Developers', 80, 145);
 
     ctx.font = '600 24px Inter, sans-serif';
-    ctx.fillStyle = '#00f2fe';
+    ctx.fillStyle = '#FF1744';
     ctx.fillText('Digital Innovation Agency', 80, 185);
 
     ctx.font = '400 16px Inter, sans-serif';
@@ -164,11 +164,11 @@
     ctx.fillText('Elevating Your Digital Experience with High-Speed Websites & Apps', 80, 218);
 
     // Interactive animated Cyber Wave Grid (SYNCED with mobile!)
-    drawCyberGrid(ctx, 70, 260, 600, 300, time, '#00f2fe', '#8b5cf6');
+    drawCyberGrid(ctx, 70, 260, 600, 300, time, '#FF1744', '#C90035');
 
     // Hero Call-to-action button inside screen
     const heroBtnGrad = ctx.createLinearGradient(80, 590, 240, 590);
-    heroBtnGrad.addColorStop(0, '#00f2fe');
+    heroBtnGrad.addColorStop(0, '#FF1744');
     heroBtnGrad.addColorStop(1, '#3b82f6');
     ctx.fillStyle = heroBtnGrad;
     roundRect(ctx, 80, 580, 180, 48, 12);
@@ -179,7 +179,7 @@
 
     // Floating UI Card Right 1: Live Speed & Performance
     ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-    ctx.strokeStyle = 'rgba(0, 242, 254, 0.4)';
+    ctx.strokeStyle = 'rgba(255, 23, 68, 0.4)';
     ctx.lineWidth = 1.5;
     roundRect(ctx, 740, 120, 380, 180, 16);
     ctx.fill();
@@ -199,7 +199,7 @@
 
     // Floating UI Card Right 2: Synced Code Stream
     ctx.fillStyle = 'rgba(10, 15, 30, 0.9)';
-    ctx.strokeStyle = 'rgba(139, 92, 246, 0.4)';
+    ctx.strokeStyle = 'rgba(201, 0, 53, 0.4)';
     roundRect(ctx, 740, 330, 380, 290, 16);
     ctx.fill();
     ctx.stroke();
@@ -213,21 +213,21 @@
     ctx.fill();
 
     ctx.font = '500 13px Inter, sans-serif';
-    ctx.fillStyle = '#8b5cf6';
+    ctx.fillStyle = '#C90035';
     ctx.fillText('sync-engine.ts', 820, 364);
 
     // Simulated animated code lines
     const pulseAlpha = 0.6 + 0.4 * Math.sin(time * 3);
     ctx.font = '13px monospace';
-    ctx.fillStyle = '#00f2fe';
+    ctx.fillStyle = '#FF1744';
     ctx.fillText('const agency = new AMDevelopers({', 765, 400);
     ctx.fillStyle = '#e2e8f0';
     ctx.fillText('  stack: ["Flask", "Three.js", "AI"],', 765, 430);
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = '#FF4569';
     ctx.fillText('  syncDevices: true,', 765, 460);
     ctx.fillStyle = `rgba(16, 185, 129, ${pulseAlpha})`;
     ctx.fillText('  liveStream: "ACTIVE_REALTIME",', 765, 490);
-    ctx.fillStyle = '#a855f7';
+    ctx.fillStyle = '#FF4569';
     ctx.fillText('  performanceScore: 99.4,', 765, 520);
     ctx.fillStyle = '#e2e8f0';
     ctx.fillText('});', 765, 550);
@@ -243,7 +243,7 @@
     // Background gradient
     const bgGrad = ctx.createLinearGradient(0, 0, w, h);
     bgGrad.addColorStop(0, '#080c18');
-    bgGrad.addColorStop(0.4, '#0f172a');
+    bgGrad.addColorStop(0.4, '#101012');
     bgGrad.addColorStop(1, '#060810');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
@@ -252,7 +252,7 @@
     ctx.fillStyle = '#000000';
     roundRect(ctx, w / 2 - 80, 16, 160, 34, 17);
     ctx.fill();
-    ctx.fillStyle = '#00f2fe';
+    ctx.fillStyle = '#FF1744';
     ctx.beginPath();
     ctx.arc(w / 2 + 50, 33, 4, 0, Math.PI * 2);
     ctx.fill();
@@ -268,7 +268,7 @@
     ctx.font = 'bold 22px Inter, sans-serif';
     ctx.fillStyle = '#ffffff';
     ctx.fillText('AM', 36, 105);
-    ctx.fillStyle = '#00f2fe';
+    ctx.fillStyle = '#FF1744';
     ctx.fillText('Developers', 76, 105);
 
     // Mobile menu burger icon
@@ -305,7 +305,7 @@
 
     // Central 3D Glowing Hologram Widget
     ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-    ctx.strokeStyle = 'rgba(139, 92, 246, 0.5)';
+    ctx.strokeStyle = 'rgba(201, 0, 53, 0.5)';
     ctx.lineWidth = 2;
     roundRect(ctx, 36, 310, w - 72, 340, 24);
     ctx.fill();
@@ -314,8 +314,8 @@
     // Glowing Neon Hologram Icon inside card
     const holoSize = 90 + 10 * Math.sin(time * 2.5);
     const holoGrad = ctx.createRadialGradient(w / 2, 430, 10, w / 2, 430, holoSize);
-    holoGrad.addColorStop(0, 'rgba(0, 242, 254, 0.8)');
-    holoGrad.addColorStop(0.5, 'rgba(139, 92, 246, 0.4)');
+    holoGrad.addColorStop(0, 'rgba(255, 23, 68, 0.8)');
+    holoGrad.addColorStop(0.5, 'rgba(201, 0, 53, 0.4)');
     holoGrad.addColorStop(1, 'transparent');
     ctx.fillStyle = holoGrad;
     ctx.beginPath();
@@ -323,7 +323,7 @@
     ctx.fill();
 
     // Central Robot/Device vector icon
-    ctx.strokeStyle = '#00f2fe';
+    ctx.strokeStyle = '#FF1744';
     ctx.lineWidth = 4;
     roundRect(ctx, w / 2 - 36, 394, 72, 72, 16);
     ctx.stroke();
@@ -349,12 +349,12 @@
 
     // Live Metrics Strip
     ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
-    ctx.strokeStyle = 'rgba(0, 242, 254, 0.3)';
+    ctx.strokeStyle = 'rgba(255, 23, 68, 0.3)';
     roundRect(ctx, 36, 680, (w - 92) / 2, 100, 18);
     ctx.fill();
     ctx.stroke();
     ctx.font = 'bold 28px Inter, sans-serif';
-    ctx.fillStyle = '#00f2fe';
+    ctx.fillStyle = '#FF1744';
     ctx.fillText('99+', 60, 725);
     ctx.font = '500 13px Inter, sans-serif';
     ctx.fillStyle = '#cbd5e1';
@@ -364,19 +364,19 @@
     ctx.fill();
     ctx.stroke();
     ctx.font = 'bold 28px Inter, sans-serif';
-    ctx.fillStyle = '#8b5cf6';
+    ctx.fillStyle = '#C90035';
     ctx.fillText('30+', 36 + (w - 92) / 2 + 44, 725);
     ctx.font = '500 13px Inter, sans-serif';
     ctx.fillStyle = '#cbd5e1';
     ctx.fillText('Projects', 36 + (w - 92) / 2 + 44, 755);
 
     // Animated Cyber Wave Grid on Mobile (EXACT SYNC with Laptop!)
-    drawCyberGrid(ctx, 36, 810, w - 72, 280, time, '#8b5cf6', '#00f2fe');
+    drawCyberGrid(ctx, 36, 810, w - 72, 280, time, '#C90035', '#FF1744');
 
     // Bottom Action CTA
     const mobileBtnGrad = ctx.createLinearGradient(36, 1120, w - 36, 1120);
-    mobileBtnGrad.addColorStop(0, '#00f2fe');
-    mobileBtnGrad.addColorStop(1, '#8b5cf6');
+    mobileBtnGrad.addColorStop(0, '#FF1744');
+    mobileBtnGrad.addColorStop(1, '#C90035');
     ctx.fillStyle = mobileBtnGrad;
     roundRect(ctx, 36, 1120, w - 72, 60, 18);
     ctx.fill();
@@ -407,9 +407,9 @@
     // Horizontal waving lines
     for (let i = 0; i <= rows; i++) {
       const grad = ctx.createLinearGradient(x, 0, x + width, 0);
-      grad.addColorStop(0, 'rgba(0, 242, 254, 0.15)');
+      grad.addColorStop(0, 'rgba(255, 23, 68, 0.15)');
       grad.addColorStop(0.5, i % 2 === 0 ? colorA : colorB);
-      grad.addColorStop(1, 'rgba(139, 92, 246, 0.15)');
+      grad.addColorStop(1, 'rgba(201, 0, 53, 0.15)');
       ctx.strokeStyle = grad;
       ctx.beginPath();
 
@@ -429,7 +429,7 @@
     }
 
     // Vertical lines
-    ctx.strokeStyle = 'rgba(0, 242, 254, 0.2)';
+    ctx.strokeStyle = 'rgba(255, 23, 68, 0.2)';
     for (let j = 0; j <= cols; j++) {
       ctx.beginPath();
       for (let i = 0; i <= rows; i++) {
@@ -524,26 +524,26 @@
     scene.add(ambientLight);
 
     // Left Rim / Cyan light
-    const cyanLight = new THREE.DirectionalLight(0x00f2fe, 1.8);
+    const cyanLight = new THREE.DirectionalLight(0xFF1744, 1.8);
     cyanLight.position.set(-6, 5, 4);
     scene.add(cyanLight);
 
     // Right Rim / Purple light
-    const purpleLight = new THREE.DirectionalLight(0x8b5cf6, 2.0);
+    const purpleLight = new THREE.DirectionalLight(0xC90035, 2.0);
     purpleLight.position.set(6, 6, -3);
     scene.add(purpleLight);
 
     // Front soft fill light
-    const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.8);
+    const fillLight = new THREE.DirectionalLight(0xFF4569, 0.8);
     fillLight.position.set(0, 4, 8);
     scene.add(fillLight);
 
     // Dynamic point lights from the screens (ambient screen illumination)
-    screenPointLight = new THREE.PointLight(0x00f2fe, 1.4, 7);
+    screenPointLight = new THREE.PointLight(0xFF1744, 1.4, 7);
     screenPointLight.position.set(-0.8, 1.5, 0.4);
     scene.add(screenPointLight);
 
-    mobilePointLight = new THREE.PointLight(0x8b5cf6, 1.3, 5);
+    mobilePointLight = new THREE.PointLight(0xC90035, 1.3, 5);
     mobilePointLight.position.set(2.4, 1.2, 0.8);
     scene.add(mobilePointLight);
 
@@ -562,7 +562,7 @@
     scene.add(floorMesh);
 
     // Floor grid lines
-    const gridHelper = new THREE.GridHelper(14, 28, 0x00f2fe, 0x1e293b);
+    const gridHelper = new THREE.GridHelper(14, 28, 0xFF1744, 0x26262b);
     gridHelper.position.y = -0.54;
     gridHelper.material.opacity = 0.35;
     gridHelper.material.transparent = true;
@@ -581,7 +581,7 @@
 
     particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePos, 3));
     const particleMat = new THREE.PointsMaterial({
-      color: 0x00f2fe,
+      color: 0xFF1744,
       size: 0.06,
       transparent: true,
       opacity: 0.6,
@@ -641,7 +641,7 @@
     // Trackpad subtle border glow
     const trackpadBorderGeo = new THREE.EdgesGeometry(trackpadGeo);
     const trackpadBorderMat = new THREE.LineBasicMaterial({
-      color: 0x00f2fe,
+      color: 0xFF1744,
       transparent: true,
       opacity: 0.35
     });
@@ -686,7 +686,7 @@
     // Keyboard cyan backlighting plane
     const kbLightGeo = new THREE.PlaneGeometry(3.1, 1.3);
     const kbLightMat = new THREE.MeshBasicMaterial({
-      color: 0x00f2fe,
+      color: 0xFF1744,
       transparent: true,
       opacity: 0.12
     });
@@ -720,7 +720,7 @@
     logoCanvas.width = 128;
     logoCanvas.height = 128;
     const lctx = logoCanvas.getContext('2d');
-    lctx.fillStyle = '#00f2fe';
+    lctx.fillStyle = '#FF1744';
     lctx.font = 'bold 50px Inter, sans-serif';
     lctx.textAlign = 'center';
     lctx.fillText('AM', 64, 76);
@@ -744,7 +744,7 @@
 
     // Web camera aperture dot
     const camGeo = new THREE.CircleGeometry(0.015, 12);
-    const camMat = new THREE.MeshBasicMaterial({ color: 0x00f2fe });
+    const camMat = new THREE.MeshBasicMaterial({ color: 0xFF1744 });
     const camMesh = new THREE.Mesh(camGeo, camMat);
     camMesh.position.set(0, 2.31, 0.042);
     screenPivot.add(camMesh);
@@ -780,7 +780,7 @@
     });
 
     const phoneRimMat = new THREE.MeshStandardMaterial({
-      color: 0x8b5cf6,
+      color: 0xC90035,
       emissive: 0x3b1875,
       roughness: 0.25,
       metalness: 0.85
@@ -805,7 +805,7 @@
     // Camera lenses
     const lensGeo = new THREE.CylinderGeometry(0.07, 0.07, 0.02, 16);
     const lensMat = new THREE.MeshStandardMaterial({
-      color: 0x00f2fe,
+      color: 0xFF1744,
       roughness: 0.1,
       metalness: 0.95
     });
@@ -862,7 +862,7 @@
     const points = curve.getPoints(50);
     const pathGeo = new THREE.BufferGeometry().setFromPoints(points);
     const pathMat = new THREE.LineBasicMaterial({
-      color: 0x00f2fe,
+      color: 0xFF1744,
       transparent: true,
       opacity: 0.35
     });
@@ -873,7 +873,7 @@
     const nodeCount = 8;
     const nodeGeo = new THREE.SphereGeometry(0.04, 12, 12);
     const nodeMat = new THREE.MeshBasicMaterial({
-      color: 0x00f2fe,
+      color: 0xFF1744,
       transparent: true,
       opacity: 0.9
     });
@@ -1088,7 +1088,7 @@
       tiltWrapper.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
 
       if (sheen) {
-        sheen.style.background = `radial-gradient(circle at ${(x + 0.5) * 100}% ${(y + 0.5) * 100}%, rgba(0, 242, 254, 0.22) 0%, transparent 60%)`;
+        sheen.style.background = `radial-gradient(circle at ${(x + 0.5) * 100}% ${(y + 0.5) * 100}%, rgba(255, 23, 68, 0.22) 0%, transparent 60%)`;
       }
     });
 

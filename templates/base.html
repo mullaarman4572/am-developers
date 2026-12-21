@@ -3,18 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}AM Developers - Professional Web Development Agency{% endblock %}</title>
+  <meta name="theme-color" content="#080808">
+  <title>{% block title %}AM Developers | Custom Web Development Agency{% endblock %}</title>
   
-  <meta name="description" content="AM Developers creates custom, responsive, high-performance business websites, e-commerce stores, and web applications starting at ₹2,999. Fast 3-5 days delivery.">
-  <meta name="keywords" content="AM Developers, web development agency, affordable websites, e-commerce, portfolio websites, python flask, fast website design">
+  <meta name="description" content="AM Developers builds custom, responsive, high-performance business websites, e-commerce stores, portfolios, and Python Flask web applications starting at ₹2,999.">
+  <meta name="keywords" content="AM Developers, web development agency, business websites, e-commerce websites, portfolio websites, python flask, custom web applications">
+  <meta property="og:title" content="{% block og_title %}AM Developers | Custom Web Development Agency{% endblock %}">
+  <meta property="og:description" content="Custom business websites, e-commerce stores, and web applications built for growing businesses. Transparent pricing from ₹2,999.">
+  <meta property="og:type" content="website">
   
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}">
 
-  <!-- Google Fonts: Inter -->
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
   <!-- Bootstrap 5.3.3 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -27,10 +31,11 @@
   {% block extra_css %}{% endblock %}
 </head>
 <body>
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
 
   <!-- Admin Notification Top Bar (Visible when Admin is Logged In) -->
   {% if session.get('admin_logged_in') %}
-  <div class="py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: linear-gradient(90deg, #0b1329 0%, #172554 50%, #0b1329 100%); border-bottom: 1px solid rgba(0, 242, 254, 0.4); font-size: 0.82rem; z-index: 1020; position: relative;">
+  <div class="py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: linear-gradient(90deg, #0d0d10 0%, #2a0711 50%, #0d0d10 100%); border-bottom: 1px solid rgba(255, 23, 68, 0.45); font-size: 0.82rem; z-index: 1020; position: relative;">
     <div class="d-flex align-items-center gap-2 flex-wrap">
       <span class="badge bg-cyan text-dark fw-bold px-2 py-1"><i class="bi bi-shield-lock-fill me-1"></i>ADMIN MODE</span>
       <span class="text-white">Logged in as <strong>{{ session.get('admin_user', 'admin') }}</strong></span>
@@ -59,10 +64,11 @@
   {% endif %}
 
   <!-- Main Navigation -->
-  <nav class="navbar navbar-expand-lg navbar-custom">
+  <header>
+  <nav class="navbar navbar-expand-lg navbar-custom" aria-label="Main navigation">
     <div class="container">
-      <a class="navbar-brand d-flex align-items-center" href="{{ url_for('index') }}">
-        <img src="{{ url_for('static', filename='images/am-developers-mockup.jpg') }}" alt="AM Developers Logo" class="navbar-brand-logo rounded-2">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index') }}" aria-label="AM Developers Home">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="AM Developers Logo" class="navbar-brand-logo">
       </a>
 
       <button class="navbar-toggler border-0 text-cyan" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -108,17 +114,18 @@
               {% endif %}
             </a>
           {% else %}
-            <a href="{{ url_for('admin_login') }}" class="btn btn-outline-secondary btn-sm px-2 text-muted hover-text-white" title="Admin Portal Sign In">
+            <a href="{{ url_for('admin_login') }}" class="btn btn-outline-secondary btn-sm px-2 text-muted hover-text-white" title="Admin Portal Sign In" aria-label="Admin Portal Sign In">
               <i class="bi bi-shield-lock"></i>
             </a>
           {% endif %}
           <a href="{{ url_for('contact') }}" class="btn btn-gradient btn-sm px-3">
-            Get a Quote
+            Book Consultation
           </a>
         </div>
       </div>
     </div>
   </nav>
+  </header>
 
   <!-- Flash Messages Banner -->
   <div class="container mt-3">
@@ -136,7 +143,7 @@
   </div>
 
   <!-- Main Content Block -->
-  <main>
+  <main id="mainContent">
     {% block content %}{% endblock %}
   </main>
 
@@ -277,7 +284,7 @@
   </div>
 
   <!-- Floating WhatsApp Floating Button -->
-  <a href="#whatsAppSelectorModal" data-bs-toggle="modal" class="floating-whatsapp-btn" title="Chat on WhatsApp">
+  <a href="#whatsAppSelectorModal" data-bs-toggle="modal" class="floating-whatsapp-btn" title="Chat on WhatsApp" aria-label="Chat on WhatsApp">
     <div class="whatsapp-pulse-ring"></div>
     <i class="bi bi-whatsapp"></i>
   </a>
@@ -288,9 +295,9 @@
       <div class="row g-4 pb-5 border-bottom border-secondary border-opacity-25">
         <!-- Brand Summary -->
         <div class="col-lg-4 col-md-6">
-          <img src="{{ url_for('static', filename='images/am-developers-mockup.jpg') }}" alt="AM Developers Logo" style="height: 48px; width: auto;" class="mb-3 rounded-2">
+          <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="AM Developers Logo" style="height: 44px; width: auto;" class="mb-3">
           <p class="text-muted small pe-lg-3">
-            AM Developers is a high-impact web development agency crafting lightning-fast, mobile-first business websites, e-commerce stores, and custom web applications. Affordable pricing, modern designs, and direct founder support.
+            AM Developers crafts custom, responsive, high-speed business websites, e-commerce stores, portfolios, and web applications with transparent pricing and direct founder communication.
           </p>
           <div class="d-flex align-items-center gap-2 mt-3">
             <span class="badge-pill-cyan py-1 px-2" style="font-size: 0.75rem;">

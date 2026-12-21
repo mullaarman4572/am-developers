@@ -6,10 +6,10 @@
 <!-- Page Header -->
 <section class="py-5 text-center position-relative">
   <div class="container py-4">
-    <span class="section-badge badge-pill-cyan mb-3">OUR CLIENT WORK</span>
-    <h1 class="text-white fw-black display-5 mb-3">Crafted with Precision &amp; Modern Aesthetics</h1>
+    <span class="section-badge badge-pill-cyan mb-3">CASE STUDIES &amp; WORK</span>
+    <h1 class="text-white fw-black display-5 mb-3">Selected Projects Built by AM Developers</h1>
     <p class="text-muted fs-5 mx-auto" style="max-width: 680px;">
-      Explore live and completed projects built by AM Developers. Every site is custom-engineered for mobile responsiveness, high speed, and customer conversion.
+      Explore our project showcase across business sites, e-commerce storefronts, and custom web applications. Request a live walkthrough on WhatsApp for any project.
     </p>
   </div>
 </section>
@@ -40,10 +40,10 @@
       <div class="col-lg-4 col-md-6 portfolio-grid-item" data-category="{{ project.category }}">
         <div class="glass-card portfolio-card">
           <div class="portfolio-img-box">
-            <img src="{{ project.image_url }}" alt="{{ project.title }}">
+            <img src="{{ project.image_url }}" alt="{{ project.title }} — {{ project.category }} project mockup" loading="lazy">
             <div class="portfolio-overlay">
-              <a href="{{ project.live_url }}" target="_blank" class="btn btn-gradient btn-sm">
-                <i class="bi bi-whatsapp"></i> Chat About This Project
+              <a href="{{ project.live_url }}" target="_blank" rel="noopener" class="btn btn-gradient btn-sm">
+                <i class="bi bi-whatsapp"></i> Request Demo
               </a>
             </div>
           </div>
@@ -81,7 +81,7 @@
 </section>
 
 <!-- Bottom CTA -->
-<section class="py-5 text-center" style="background: rgba(10, 15, 36, 0.6);">
+<section class="py-5 text-center section-surface-alt">
   <div class="container">
     <div class="glass-card p-4 p-md-5" style="max-width: 800px; margin: 0 auto;">
       <h3 class="text-white fw-bold mb-2">Have a Unique Website Vision?</h3>
