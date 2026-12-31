@@ -168,8 +168,10 @@ def _create_tables_mssql(cursor):
             name NVARCHAR(150) NOT NULL,
             email NVARCHAR(150) NULL,
             phone NVARCHAR(50) NOT NULL,
+            business_name NVARCHAR(150) NULL,
             service NVARCHAR(150) NULL,
             budget NVARCHAR(100) NULL,
+            required_features NVARCHAR(500) NULL,
             message NVARCHAR(MAX) NULL,
             source NVARCHAR(100) DEFAULT 'Contact Form',
             status NVARCHAR(50) DEFAULT 'New',
@@ -269,8 +271,10 @@ def _create_tables_sqlite(cursor):
             name TEXT NOT NULL,
             email TEXT,
             phone TEXT NOT NULL,
+            business_name TEXT,
             service TEXT,
             budget TEXT,
+            required_features TEXT,
             message TEXT,
             source TEXT DEFAULT 'Contact Form',
             status TEXT DEFAULT 'New',
@@ -342,6 +346,26 @@ def _create_tables_sqlite(cursor):
     ''')
 
 
+def _ensure_schema_migrations(cursor):
+    """Safely adds new optional columns to existing inquiries tables without data loss."""
+    if get_db_backend() == 'mssql':
+        cursor.execute('''
+            IF COL_LENGTH('dbo.inquiries', 'business_name') IS NULL
+                ALTER TABLE dbo.inquiries ADD business_name NVARCHAR(150) NULL;
+        ''')
+        cursor.execute('''
+            IF COL_LENGTH('dbo.inquiries', 'required_features') IS NULL
+                ALTER TABLE dbo.inquiries ADD required_features NVARCHAR(500) NULL;
+        ''')
+    else:
+        cursor.execute('PRAGMA table_info(inquiries)')
+        existing_cols = {row[1] for row in cursor.fetchall()}
+        if 'business_name' not in existing_cols:
+            cursor.execute('ALTER TABLE inquiries ADD COLUMN business_name TEXT')
+        if 'required_features' not in existing_cols:
+            cursor.execute('ALTER TABLE inquiries ADD COLUMN required_features TEXT')
+
+
 def create_tables():
     """Creates all required tables if they do not exist."""
     conn = get_db_connection()
@@ -350,6 +374,7 @@ def create_tables():
         _create_tables_mssql(cursor)
     else:
         _create_tables_sqlite(cursor)
+    _ensure_schema_migrations(cursor)
     conn.commit()
     conn.close()
 
@@ -624,20 +649,30 @@ def get_all_admins():
 
 
 # Inquiries CRUD
-def add_inquiry(name, email, phone, service, budget, message, source='Contact Form'):
+def add_inquiry(name, email, phone, service, budget, message, source='Contact Form', business_name='', required_features=''):
     conn = get_db_connection()
     cursor = conn.cursor()
-    params = (name, email, phone, service, budget, message, source)
+    params = (
+        name,
+        email,
+        phone,
+        (business_name or '').strip() or None,
+        service,
+        budget,
+        (required_features or '').strip() or None,
+        message,
+        source,
+    )
     inquiry_id = _insert_returning_id(
         cursor,
         '''
-            INSERT INTO dbo.inquiries (name, email, phone, service, budget, message, source, status)
+            INSERT INTO dbo.inquiries (name, email, phone, business_name, service, budget, required_features, message, source, status)
             OUTPUT INSERTED.id
-            VALUES (?, ?, ?, ?, ?, ?, ?, 'New')
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'New')
         ''',
         '''
-            INSERT INTO inquiries (name, email, phone, service, budget, message, source, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, 'New')
+            INSERT INTO inquiries (name, email, phone, business_name, service, budget, required_features, message, source, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'New')
         ''',
         params,
     )
@@ -682,9 +717,10 @@ def get_all_inquiries(status_filter=None, search_query=None):
         q = f"%{search_query.strip()}%"
         query += (
             ' AND (i.name LIKE ? OR i.email LIKE ? OR i.phone LIKE ?'
+            ' OR i.business_name LIKE ? OR i.required_features LIKE ?'
             f' OR i.service LIKE ? OR i.message LIKE ? OR {_cast_id_sql("i.id")} LIKE ?)'
         )
-        params.extend([q, q, q, q, q, q])
+        params.extend([q, q, q, q, q, q, q, q])
 
     query += ' ORDER BY i.id DESC'
     cursor.execute(query, params)

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
-{% block title %}Our Services | AM Developers - Custom Websites & Web Applications{% endblock %}
+{% block title %}Website Development Services | AM Developers - Maharashtra{% endblock %}
+{% block meta_description %}Affordable business website development, e-commerce website development, portfolio sites, and custom Python Flask web applications starting at ₹2,999.{% endblock %}
 
 {% block content %}
 <!-- Page Header -->
@@ -43,7 +44,7 @@
             </div>
           </div>
           <div>
-            <a href="https://wa.me/918971987220?text=Hi%20AM%20Developers,%20I'm%20interested%20in%20a%20Business%20Website%20starting%20at%20₹2,999" target="_blank" class="btn btn-outline-glow w-100 justify-content-center">
+            <a href="{{ whatsapp_url_for(phone_primary, whatsapp_default_message ~ ' Service: Business Website Development (from ₹2,999).') }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-glow w-100 justify-content-center" data-track-event="whatsapp_click" data-track-label="services_business">
               <i class="bi bi-whatsapp text-success me-1"></i> Inquire About Business Websites
             </a>
           </div>
@@ -74,7 +75,7 @@
             </div>
           </div>
           <div>
-            <a href="https://wa.me/918971987220?text=Hi%20AM%20Developers,%20I'm%20interested%20in%20an%20E-Commerce%20Website" target="_blank" class="btn btn-outline-glow w-100 justify-content-center">
+            <a href="{{ whatsapp_url_for(phone_primary, whatsapp_default_message ~ ' Service: E-Commerce Website Development (from ₹9,999).') }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-glow w-100 justify-content-center" data-track-event="whatsapp_click" data-track-label="services_ecommerce">
               <i class="bi bi-whatsapp text-success me-1"></i> Inquire About E-Commerce
             </a>
           </div>
@@ -103,7 +104,7 @@
             </div>
           </div>
           <div>
-            <a href="https://wa.me/917821964008?text=Hi%20AM%20Developers,%20I%20want%20to%20create%20a%20personal%20portfolio%20website" target="_blank" class="btn btn-outline-glow w-100 justify-content-center">
+            <a href="{{ whatsapp_url_for(phone_secondary, whatsapp_default_message ~ ' Service: Portfolio Website (from ₹2,999).') }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-glow w-100 justify-content-center" data-track-event="whatsapp_click" data-track-label="services_portfolio">
               <i class="bi bi-whatsapp text-success me-1"></i> Inquire About Portfolios
             </a>
           </div>
@@ -132,7 +133,7 @@
             </div>
           </div>
           <div>
-            <a href="https://wa.me/918971987220?text=Hi%20AM%20Developers,%20I%20need%20a%20custom%20web%20application" target="_blank" class="btn btn-outline-glow w-100 justify-content-center">
+            <a href="{{ whatsapp_url_for(phone_primary, whatsapp_default_message ~ ' Service: Custom Web Application (from ₹12,999+).') }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-glow w-100 justify-content-center" data-track-event="whatsapp_click" data-track-label="services_custom">
               <i class="bi bi-whatsapp text-success me-1"></i> Discuss Custom App
             </a>
           </div>
@@ -203,8 +204,9 @@
         Speak directly with founders at <strong>8971987220</strong> or <strong>7821964008</strong>. Let's make your website a reality!
       </p>
       <div class="d-flex flex-wrap justify-content-center gap-3">
-        <a href="{{ url_for('contact') }}" class="btn btn-gradient px-4">Get Started Now</a>
-        <a href="https://wa.me/918971987220?text=Hi%20AM%20Developers,%20I%20want%20to%20discuss%20a%20website" target="_blank" class="btn btn-whatsapp px-4">
+        <a href="{{ url_for('portfolio') }}" class="btn btn-outline-glow px-4" data-track-event="portfolio_click" data-track-label="services_bottom_portfolio">View Our Portfolio</a>
+        <a href="{{ url_for('contact') }}#inquiryForm" class="btn btn-gradient px-4" data-track-event="cta_click" data-track-label="services_bottom_start">Start Your Project</a>
+        <a href="{{ whatsapp_primary_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp px-4" data-track-event="whatsapp_click" data-track-label="services_bottom_whatsapp">
           <i class="bi bi-whatsapp"></i> Chat on WhatsApp
         </a>
       </div>

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy | AM Developers - Website Development Company{% endblock %}
+{% block meta_description %}Read how AM Developers handles project inquiry details, WhatsApp communication, and optional privacy-conscious analytics consent.{% endblock %}
+
+{% block content %}
+<section class="py-5 text-center position-relative">
+  <div class="container py-3">
+    <span class="section-badge badge-pill-cyan mb-3">PRIVACY &amp; DATA PROTECTION</span>
+    <h1 class="text-white fw-black display-5 mb-3">Privacy Policy</h1>
+    <p class="text-muted fs-5 mx-auto" style="max-width: 680px;">
+      Clear, plain-language explanation of how AM Developers collects, uses, and protects your inquiry information.
+    </p>
+  </div>
+</section>
+
+<section class="pb-5">
+  <div class="container" style="max-width: 860px;">
+    <div class="glass-card p-4 p-md-5 d-flex flex-column gap-4 text-muted">
+      <div>
+        <h4 class="text-white fw-bold mb-2">1. Information You Provide</h4>
+        <p class="mb-0">
+          When you submit a project inquiry or use our AI Assistant callback form, we store the details you voluntarily provide — such as your name, phone/WhatsApp number, email address, business name, website requirements, budget, and project description — solely so our team can respond to your request, prepare quotes, and track your project thread.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="text-white fw-bold mb-2">2. How We Use Your Information</h4>
+        <ul class="mb-0">
+          <li>To contact you via phone, WhatsApp, or email regarding your requested website project.</li>
+          <li>To let you view inquiry status updates and message threads on our inquiry tracking page.</li>
+          <li>We never sell, rent, or trade your personal or business contact details to third parties.</li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-white fw-bold mb-2">3. Privacy-Conscious Analytics &amp; Consent</h4>
+        <p class="mb-0">
+          {% if ga_measurement_id %}
+            This site supports optional Google Analytics 4 measurement to understand which pages and CTAs help visitors most. <strong>No analytics script loads unless you explicitly click "Accept"</strong> on our privacy consent banner. You can change your preference anytime below.
+          {% else %}
+            Third-party analytics tracking is currently <strong>disabled</strong> on this website. We do not send visitor browsing events to Google Analytics or advertising networks.
+          {% endif %}
+        </p>
+        {% if ga_measurement_id %}
+        <button type="button" class="btn btn-outline-glow btn-sm mt-3" data-reset-consent>
+          <i class="bi bi-sliders me-1"></i> Update Analytics Consent Preference
+        </button>
+        {% endif %}
+      </div>
+
+      <div>
+        <h4 class="text-white fw-bold mb-2">4. Contact or Data Deletion Requests</h4>
+        <p class="mb-2">
+          To update or request deletion of an inquiry you submitted, reach out directly to the AM Developers team:
+        </p>
+        <div class="d-flex flex-wrap gap-3 small">
+          <a href="mailto:{{ email_primary }}" class="text-cyan text-decoration-none"><i class="bi bi-envelope-fill me-1"></i>{{ email_primary }}</a>
+          <a href="tel:{{ phone_primary }}" class="text-white text-decoration-none"><i class="bi bi-telephone-fill text-cyan me-1"></i>{{ phone_primary }}</a>
+          <a href="tel:{{ phone_secondary }}" class="text-white text-decoration-none"><i class="bi bi-telephone-fill text-purple me-1"></i>{{ phone_secondary }}</a>
+        </div>
+      </div>
+
+      <div class="pt-3 border-top border-secondary border-opacity-25 small">
+        Last updated: {{ current_year }} &bull; AM Developers
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

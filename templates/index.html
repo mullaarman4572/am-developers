@@ -1,11 +1,46 @@
 {% extends "base.html" %}
 
-{% block title %}AM Developers | Custom Web Development Agency - Packages from ₹2,999{% endblock %}
+{% block title %}AM Developers | Affordable Website Development Company in Maharashtra{% endblock %}
+{% block meta_description %}AM Developers is a trusted website development company in Maharashtra offering affordable business website development (from ₹2,999), e-commerce website development (from ₹9,999), and custom web applications with direct founder support.{% endblock %}
+{% block og_title %}AM Developers | Website Development Company in Maharashtra{% endblock %}
+{% block og_description %}Launch a fast, mobile-ready business website or e-commerce store with transparent pricing starting at ₹2,999. Request a free consultation or chat on WhatsApp.{% endblock %}
+
+{% block structured_data %}
+  {{ super() }}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How fast will my website be ready?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Starter business websites are delivered in 3 to 4 days, Growth/Pro websites in 4 to 5 days, E-Commerce stores in 6 to 7 days, and custom web applications in 10 to 14 days depending on scope." }
+      },
+      {
+        "@type": "Question",
+        "name": "Are domain and hosting included in the package price?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Package prices cover one-time design and development. Domain registration (.com / .in) and cloud hosting renewals are billed separately at actual provider cost, with free setup assistance and 100% client ownership." }
+      },
+      {
+        "@type": "Question",
+        "name": "How does the WhatsApp inquiry system work?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Every WhatsApp button opens a pre-filled inquiry message directly with our team (8971987220 / 7821964008) so you get quick estimates and answers right from your phone." }
+      },
+      {
+        "@type": "Question",
+        "name": "How do milestone payments work?",
+        "acceptedAnswer": { "@type": "Answer", "text": "We follow simple 50/50 milestone billing: 50% advance to start work and 50% only after you review and approve the completed website." }
+      }
+    ]
+  }
+  </script>
+{% endblock %}
 
 {% block content %}
 
 <!-- =================================================================
-     01. HERO SECTION
+     01. HERO SECTION (High-Converting Above-the-Fold CTAs)
      ================================================================= -->
 <section class="hero-section position-relative overflow-hidden">
   <div class="container position-relative" style="z-index: 2;">
@@ -16,35 +51,43 @@
         
         <div class="d-inline-flex flex-wrap justify-content-center justify-content-lg-start align-items-center gap-2 mb-3">
           <span class="badge-pill-cyan">
-            <span class="pulse-dot"></span> CUSTOM WEB DEVELOPMENT AGENCY
+            <span class="pulse-dot"></span> WEBSITE DEVELOPMENT COMPANY &bull; MAHARASHTRA
           </span>
           <span class="badge-pill-purple">
-            <i class="bi bi-tag-fill"></i> Packages from ₹2,999
+            <i class="bi bi-tag-fill"></i> From ₹2,999
           </span>
         </div>
 
-        <h1 class="hero-headline text-white mb-4">
-          High-Performance <span class="text-gradient">Custom Websites</span> Built to Grow Your Business.
+        <h1 class="hero-headline text-white mb-3">
+          Turn Visitors Into Real Inquiries With a <span class="text-gradient">Custom Business Website.</span>
         </h1>
 
         <p class="text-muted fs-5 mb-4 pe-lg-4">
-          AM Developers designs and engineers responsive business websites, e-commerce stores, and Python Flask web applications — delivered in <strong>3 to 7 days</strong> with transparent pricing and direct founder support.
+          AM Developers builds fast, mobile-first business websites, e-commerce stores, and custom web apps — delivered in <strong>3 to 7 days</strong> with clear pricing, WhatsApp lead integration, and direct founder support across Maharashtra &amp; India.
         </p>
 
-        <!-- CTA Buttons -->
-        <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3 mb-4">
-          <a href="#contactSection" class="btn btn-gradient">
-            <i class="bi bi-calendar-check-fill"></i> Book Free Consultation
+        <!-- Primary CTA Row (Visible Immediately Without Scrolling) -->
+        <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-2 gap-sm-3 mb-3">
+          <a href="#contactSection" class="btn btn-gradient" data-track-event="cta_click" data-track-label="hero_start_project">
+            <i class="bi bi-rocket-takeoff-fill"></i> Start Your Project
           </a>
-          <a href="#portfolioSection" class="btn btn-outline-glow">
-            <i class="bi bi-folder-check"></i> View Case Studies
-          </a>
-          <a href="#calculatorSection" class="btn btn-outline-glow text-cyan">
-            <i class="bi bi-calculator"></i> Cost Calculator
+          <a href="{{ whatsapp_primary_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" data-track-event="whatsapp_click" data-track-label="hero_whatsapp">
+            <i class="bi bi-whatsapp"></i> Chat on WhatsApp
           </a>
         </div>
 
-
+        <!-- Secondary Quick Journey CTAs -->
+        <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-2 hero-secondary-ctas">
+          <a href="{{ url_for('contact') }}#inquiryForm" class="btn btn-sm btn-outline-glow px-3" data-track-event="cta_click" data-track-label="hero_free_consultation">
+            <i class="bi bi-calendar-check-fill text-cyan"></i> Get Free Consultation
+          </a>
+          <a href="#calculatorSection" class="btn btn-sm btn-outline-glow px-3" data-track-event="pricing_cta_click" data-track-label="hero_get_quote">
+            <i class="bi bi-calculator text-purple"></i> Get Website Quote
+          </a>
+          <a href="#portfolioSection" class="btn btn-sm btn-outline-glow px-3" data-track-event="portfolio_click" data-track-label="hero_view_portfolio">
+            <i class="bi bi-folder-check text-cyan"></i> View Our Portfolio
+          </a>
+        </div>
 
       </div>
 
@@ -178,6 +221,27 @@
       </div>
     </div>
 
+  </div>
+</section>
+
+<!-- =================================================================
+     01B. SIMPLE CUSTOMER JOURNEY STRIP
+     ================================================================= -->
+<section class="py-3 journey-strip-section" aria-label="How to get started">
+  <div class="container">
+    <div class="journey-strip">
+      <a href="#servicesSection" class="journey-step"><span class="journey-num">1</span> Explore Services</a>
+      <i class="bi bi-chevron-right journey-arrow d-none d-lg-inline"></i>
+      <a href="#portfolioSection" class="journey-step" data-track-event="portfolio_click" data-track-label="journey_portfolio"><span class="journey-num">2</span> View Portfolio</a>
+      <i class="bi bi-chevron-right journey-arrow d-none d-lg-inline"></i>
+      <a href="#pricingSection" class="journey-step" data-track-event="pricing_cta_click" data-track-label="journey_pricing"><span class="journey-num">3</span> Check Pricing</a>
+      <i class="bi bi-chevron-right journey-arrow d-none d-lg-inline"></i>
+      <a href="#calculatorSection" class="journey-step" data-track-event="pricing_cta_click" data-track-label="journey_quote"><span class="journey-num">4</span> Request Quote</a>
+      <i class="bi bi-chevron-right journey-arrow d-none d-lg-inline"></i>
+      <a href="{{ whatsapp_primary_url }}" target="_blank" rel="noopener noreferrer" class="journey-step" data-track-event="whatsapp_click" data-track-label="journey_whatsapp"><span class="journey-num">5</span> WhatsApp / Inquiry</a>
+      <i class="bi bi-chevron-right journey-arrow d-none d-lg-inline"></i>
+      <a href="{{ url_for('track_inquiry') }}" class="journey-step"><span class="journey-num">6</span> Founder Follow-Up</a>
+    </div>
   </div>
 </section>
 
@@ -336,47 +400,39 @@
               Select Website Type
             </label>
             <div class="row g-3">
+              {% for pkg in pricing_packages %}
               <div class="col-sm-6">
-                <div class="calc-option-box calc-type-option active" data-price="2999" data-days="4" data-name="Starter Business Website">
+                <div class="calc-option-box calc-type-option {% if loop.first %}active{% endif %}"
+                     data-price="{{ pkg.price }}"
+                     data-days="{{ pkg.delivery_days }}"
+                     data-delivery-label="{{ pkg.delivery }}"
+                     data-name="{{ pkg.calc_name }}"
+                     data-service-value="{{ pkg.form_service }}"
+                     data-budget-value="{{ pkg.budget_value }}">
                   <div class="d-flex justify-content-between align-items-start mb-2">
-                    <span class="fw-bold text-white">Starter Business</span>
-                    <span class="badge bg-secondary">Basic</span>
+                    <span class="fw-bold text-white">{{ pkg.name }}</span>
+                    <span class="badge {{ pkg.badge_class }}">{{ pkg.badge }}</span>
                   </div>
-                  <p class="small text-muted mb-2">Perfect for local services, clinics &amp; consultancies.</p>
-                  <div class="text-cyan fw-bold">₹2,999</div>
+                  <p class="small text-muted mb-2">{{ pkg.ideal_for }}</p>
+                  <div class="{% if pkg.key == 'ecommerce' %}text-purple{% else %}text-cyan{% endif %} fw-bold">{{ pkg.price_display }}</div>
                 </div>
               </div>
+              {% endfor %}
 
               <div class="col-sm-6">
-                <div class="calc-option-box calc-type-option" data-price="5499" data-days="5" data-name="Growth / Pro Business Website">
+                <div class="calc-option-box calc-type-option"
+                     data-price="{{ custom_app_package.price }}"
+                     data-days="{{ custom_app_package.delivery_days }}"
+                     data-delivery-label="{{ custom_app_package.delivery }}"
+                     data-name="{{ custom_app_package.calc_name }}"
+                     data-service-value="{{ custom_app_package.form_service }}"
+                     data-budget-value="{{ custom_app_package.budget_value }}">
                   <div class="d-flex justify-content-between align-items-start mb-2">
-                    <span class="fw-bold text-white">Growth / Pro</span>
-                    <span class="badge bg-primary">Popular</span>
+                    <span class="fw-bold text-white">{{ custom_app_package.name }}</span>
+                    <span class="badge bg-purple">{{ custom_app_package.badge }}</span>
                   </div>
-                  <p class="small text-muted mb-2">Multi-page business website with custom branding &amp; SEO.</p>
-                  <div class="text-cyan fw-bold">₹5,499</div>
-                </div>
-              </div>
-
-              <div class="col-sm-6">
-                <div class="calc-option-box calc-type-option" data-price="9999" data-days="7" data-name="E-Commerce Online Store">
-                  <div class="d-flex justify-content-between align-items-start mb-2">
-                    <span class="fw-bold text-white">E-Commerce Store</span>
-                    <span class="badge bg-success">Sales</span>
-                  </div>
-                  <p class="small text-muted mb-2">Product catalog, cart, and WhatsApp order checkout.</p>
-                  <div class="text-purple fw-bold">₹9,999</div>
-                </div>
-              </div>
-
-              <div class="col-sm-6">
-                <div class="calc-option-box calc-type-option" data-price="12999" data-days="10" data-name="Custom Web Application">
-                  <div class="d-flex justify-content-between align-items-start mb-2">
-                    <span class="fw-bold text-white">Custom Web App</span>
-                    <span class="badge bg-purple">Advanced</span>
-                  </div>
-                  <p class="small text-muted mb-2">Python Flask portal, SQLite/API, custom database logic.</p>
-                  <div class="text-purple fw-bold">₹12,999+</div>
+                  <p class="small text-muted mb-2">{{ custom_app_package.ideal_for }}</p>
+                  <div class="text-purple fw-bold">{{ custom_app_package.price_display }}</div>
                 </div>
               </div>
             </div>
@@ -484,14 +540,14 @@
             </div>
 
             <div class="d-flex flex-column gap-3">
-              <a href="#" id="calcWhatsAppBtn" target="_blank" class="btn btn-whatsapp w-100 justify-content-center py-3 fs-6">
+              <a href="{{ whatsapp_primary_url }}" id="calcWhatsAppBtn" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp w-100 justify-content-center py-3 fs-6" data-track-event="whatsapp_click" data-track-label="calculator_quote">
                 <i class="bi bi-whatsapp fs-5"></i> Chat on WhatsApp with Estimate
               </a>
-              <button type="button" id="calcFormBtn" class="btn btn-outline-glow w-100 justify-content-center py-2 text-cyan">
-                <i class="bi bi-envelope-check"></i> Fill In Inquiry Form Instead
+              <button type="button" id="calcFormBtn" class="btn btn-outline-glow w-100 justify-content-center py-2 text-cyan" data-track-event="pricing_cta_click" data-track-label="calculator_fill_form">
+                <i class="bi bi-envelope-check"></i> Request This Quote via Form
               </button>
               <div class="calc-call-strip small text-center">
-                Need customized features? Call us directly: <a href="tel:8971987220" class="text-decoration-none fw-bold">8971987220</a>
+                Need customized features? Call us directly: <a href="tel:{{ phone_primary }}" class="text-decoration-none fw-bold" data-track-event="phone_click" data-track-label="calculator_call">{{ phone_primary }}</a>
               </div>
             </div>
 
@@ -518,11 +574,15 @@
         </p>
       </div>
       <div class="mt-3 mt-md-0">
-        <a href="{{ url_for('portfolio') }}" class="btn btn-outline-glow btn-sm">
+        <a href="{{ url_for('portfolio') }}" class="btn btn-outline-glow btn-sm" data-track-event="portfolio_click" data-track-label="home_view_all_projects">
           View All Projects <i class="bi bi-arrow-right"></i>
         </a>
       </div>
     </div>
+
+    <p class="small text-muted mb-4">
+      <i class="bi bi-info-circle text-cyan me-1"></i> Concept &amp; showcase mockups represent the layouts and workflows we deliver. Message us on WhatsApp for a live walkthrough of any style.
+    </p>
 
     <div class="row g-4">
       {% for project in featured_projects %}
@@ -531,7 +591,7 @@
           <div class="portfolio-img-box">
             <img src="{{ project.image_url }}" alt="{{ project.title }} — {{ project.category }} project mockup" loading="lazy">
             <div class="portfolio-overlay">
-              <a href="{{ project.live_url }}" target="_blank" rel="noopener" class="btn btn-gradient btn-sm">
+              <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-gradient btn-sm" data-track-event="portfolio_click" data-track-label="home_demo_{{ project.id }}">
                 <i class="bi bi-whatsapp"></i> Request Demo
               </a>
             </div>
@@ -551,9 +611,14 @@
                   <span class="portfolio-tag">{{ tag.strip() }}</span>
                 {% endfor %}
               </div>
-              <a href="{{ project.live_url }}" target="_blank" class="btn btn-outline-glow btn-sm w-100 text-center">
-                <i class="bi bi-whatsapp text-success me-1"></i> Inquire About This Style
-              </a>
+              <div class="d-flex gap-2">
+                <a href="{{ url_for('contact', type=project.category ~ ' Website like ' ~ project.title) }}#inquiryForm" class="btn btn-gradient btn-sm flex-grow-1 justify-content-center" data-track-event="portfolio_click" data-track-label="home_quote_{{ project.id }}">
+                  Request Similar
+                </a>
+                <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm px-3" title="Ask on WhatsApp" data-track-event="whatsapp_click" data-track-label="home_portfolio_wa_{{ project.id }}">
+                  <i class="bi bi-whatsapp"></i>
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -631,112 +696,45 @@
     </div>
 
     <div class="row g-4 align-items-stretch">
-      
-      <!-- Package 1: Starter -->
+      {% for pkg in pricing_packages %}
       <div class="col-lg-4">
-        <div class="glass-card pricing-card">
+        <div class="glass-card pricing-card {% if pkg.featured %}featured{% endif %}">
+          {% if pkg.featured %}<div class="popular-badge">MOST POPULAR</div>{% endif %}
           <div>
             <div class="d-flex justify-content-between align-items-center">
-              <h4 class="text-white fw-bold mb-0">Starter Package</h4>
-              <span class="badge bg-secondary">Basic</span>
+              <h4 class="text-white fw-bold mb-0">{{ pkg.name }}</h4>
+              <span class="badge {{ pkg.badge_class }}">{{ pkg.badge }}</span>
             </div>
-            <p class="small text-muted mt-2 mb-0">Best for small businesses, freelancers, &amp; local shops.</p>
-            
-            <div class="pricing-amount">₹2,999</div>
-            <div class="pricing-delivery">
-              <i class="bi bi-lightning-charge-fill"></i> Fast Delivery: 3 - 4 Days
+            <p class="small text-muted mt-2 mb-0">{{ pkg.ideal_for }}</p>
+
+            <div class="pricing-amount {% if pkg.featured %}text-gradient{% endif %}">{{ pkg.price_display }}</div>
+            <div class="pricing-delivery {% if pkg.featured %}text-cyan{% endif %}">
+              <i class="bi bi-lightning-charge-fill"></i> Delivery: {{ pkg.delivery }}
             </div>
 
             <ul class="pricing-checklist">
-              <li><i class="bi bi-check-circle-fill"></i> 1 to 3 Responsive Pages</li>
-              <li><i class="bi bi-check-circle-fill"></i> Clean Mobile-First UI/UX</li>
-              <li><i class="bi bi-check-circle-fill"></i> WhatsApp Instant Chat Button</li>
-              <li><i class="bi bi-check-circle-fill"></i> Contact &amp; Lead Inquiry Form</li>
-              <li><i class="bi bi-check-circle-fill"></i> Google Maps Location Embed</li>
-              <li><i class="bi bi-check-circle-fill"></i> Social Media Links Sync</li>
-              <li><i class="bi bi-check-circle-fill"></i> 30 Days Free Bug Support</li>
+              {% for feat in pkg.features %}
+              <li><i class="bi bi-check-circle-fill"></i> {% if loop.first and pkg.featured %}<strong>{{ feat }}</strong>{% else %}{{ feat }}{% endif %}</li>
+              {% endfor %}
+              <li><i class="bi bi-headset"></i> <strong>{{ pkg.support }}</strong></li>
             </ul>
+
+            <div class="pricing-condition-note small text-muted mb-3">
+              <i class="bi bi-globe text-cyan me-1"></i> {{ pkg.hosting_note }}
+            </div>
           </div>
 
-          <div>
-            <a href="https://wa.me/918971987220?text=Hi%20AM%20Developers,%20I%20would%20like%20to%20choose%20the%20Starter%20Package%20(₹2,999)!" target="_blank" class="btn btn-outline-glow w-100 justify-content-center">
-              Choose Starter Plan
+          <div class="d-flex flex-column gap-2">
+            <a href="{{ url_for('contact', plan=pkg.form_service, budget=pkg.budget_value) }}#inquiryForm" class="btn {% if pkg.featured %}btn-gradient py-3{% else %}btn-outline-glow{% endif %} w-100 justify-content-center" data-track-event="pricing_cta_click" data-track-label="home_{{ pkg.key }}_get_started">
+              <i class="bi bi-rocket-takeoff-fill"></i> Get Started
+            </a>
+            <a href="{{ whatsapp_url_for(phone_primary, whatsapp_default_message ~ ' Interested in ' ~ pkg.name ~ ' (' ~ pkg.price_display ~ ').') }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary text-light w-100 justify-content-center d-inline-flex align-items-center gap-1" data-track-event="whatsapp_click" data-track-label="home_{{ pkg.key }}_whatsapp">
+              <i class="bi bi-whatsapp text-success"></i> Discuss on WhatsApp
             </a>
           </div>
         </div>
       </div>
-
-      <!-- Package 2: Professional / Growth (Featured) -->
-      <div class="col-lg-4">
-        <div class="glass-card pricing-card featured">
-          <div class="popular-badge">MOST POPULAR</div>
-          <div>
-            <div class="d-flex justify-content-between align-items-center">
-              <h4 class="text-white fw-bold mb-0">Growth / Pro</h4>
-              <span class="badge bg-cyan text-dark fw-bold">Recommended</span>
-            </div>
-            <p class="small text-muted mt-2 mb-0">Complete solution for growing businesses seeking clients.</p>
-            
-            <div class="pricing-amount text-gradient">₹5,499</div>
-            <div class="pricing-delivery text-cyan">
-              <i class="bi bi-lightning-charge-fill"></i> Fast Delivery: 4 - 5 Days
-            </div>
-
-            <ul class="pricing-checklist">
-              <li><i class="bi bi-check-circle-fill"></i> <strong>Up to 7 Custom Designed Pages</strong></li>
-              <li><i class="bi bi-check-circle-fill"></i> Custom Dark Obsidian / Brand-Matched UI</li>
-              <li><i class="bi bi-check-circle-fill"></i> Interactive Quote/Cost Calculator</li>
-              <li><i class="bi bi-check-circle-fill"></i> WhatsApp Lead Routing (Dual numbers)</li>
-              <li><i class="bi bi-check-circle-fill"></i> Advanced Local SEO &amp; Meta Tags</li>
-              <li><i class="bi bi-check-circle-fill"></i> Google Search Console Integration</li>
-              <li><i class="bi bi-check-circle-fill"></i> High-Speed Performance Optimization</li>
-              <li><i class="bi bi-check-circle-fill"></i> 60 Days Priority Support</li>
-            </ul>
-          </div>
-
-          <div>
-            <a href="https://wa.me/918971987220?text=Hi%20AM%20Developers,%20I%20would%20like%20to%20choose%20the%20Growth/Pro%20Package%20(₹5,499)!" target="_blank" class="btn btn-gradient w-100 justify-content-center py-3">
-              <i class="bi bi-whatsapp"></i> Choose Growth Plan
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Package 3: E-Commerce Store -->
-      <div class="col-lg-4">
-        <div class="glass-card pricing-card">
-          <div>
-            <div class="d-flex justify-content-between align-items-center">
-              <h4 class="text-white fw-bold mb-0">E-Commerce Store</h4>
-              <span class="badge bg-purple">E-Shop</span>
-            </div>
-            <p class="small text-muted mt-2 mb-0">Sell online with automated carts and WhatsApp orders.</p>
-            
-            <div class="pricing-amount">₹9,999</div>
-            <div class="pricing-delivery">
-              <i class="bi bi-lightning-charge-fill"></i> Fast Delivery: 6 - 7 Days
-            </div>
-
-            <ul class="pricing-checklist">
-              <li><i class="bi bi-check-circle-fill"></i> Unlimited Product Showcase</li>
-              <li><i class="bi bi-check-circle-fill"></i> Interactive Shopping Cart System</li>
-              <li><i class="bi bi-check-circle-fill"></i> WhatsApp 1-Click Order Generation</li>
-              <li><i class="bi bi-check-circle-fill"></i> UPI &amp; Online Payment Gateway</li>
-              <li><i class="bi bi-check-circle-fill"></i> Admin Panel for Products &amp; Prices</li>
-              <li><i class="bi bi-check-circle-fill"></i> Customer Order Management (SQL Database)</li>
-              <li><i class="bi bi-check-circle-fill"></i> Discount Coupon Codes Feature</li>
-              <li><i class="bi bi-check-circle-fill"></i> 90 Days Dedicated Support</li>
-            </ul>
-          </div>
-
-          <div>
-            <a href="https://wa.me/918971987220?text=Hi%20AM%20Developers,%20I%20would%20like%20to%20choose%20the%20E-Commerce%20Package%20(₹9,999)!" target="_blank" class="btn btn-outline-glow w-100 justify-content-center">
-              Choose E-Commerce Plan
-            </a>
-          </div>
-        </div>
-      </div>
-
+      {% endfor %}
     </div>
 
     <!-- Pricing Policy & Custom Quote Banner -->
@@ -802,10 +800,37 @@
       </div>
     </div>
 
-    <div class="text-center mt-4 pt-2">
-      <a href="https://wa.me/918971987220?text=Hi%20AM%20Developers,%20can%20you%20share%20live%20demos%20or%20client%20references?" target="_blank" rel="noopener" class="btn btn-outline-glow btn-sm">
-        <i class="bi bi-whatsapp text-success me-1"></i> Request Live Project Demos &amp; References
-      </a>
+    <div class="row g-4 mt-2">
+      <div class="col-lg-7">
+        <div class="glass-card p-4 h-100">
+          <span class="badge-pill-purple mb-2">VERIFIED REVIEWS POLICY</span>
+          <h4 class="text-white fw-bold mb-2">No Fake Testimonials or Stock Logos</h4>
+          <p class="small text-muted mb-3">
+            AM Developers only publishes genuine client reviews shared with permission. Before you pay any advance, you can verify our work directly through a live walkthrough call, inspect the exact scope and milestone billing in writing, and ask any questions on WhatsApp.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{{ whatsapp_url_for(phone_primary, whatsapp_default_message) }}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm" data-track-event="whatsapp_click" data-track-label="trust_request_demos">
+              <i class="bi bi-whatsapp me-1"></i> Request Live Demo Walkthrough
+            </a>
+            <a href="{{ url_for('portfolio') }}" class="btn btn-outline-glow btn-sm" data-track-event="portfolio_click" data-track-label="trust_portfolio">
+              View Our Portfolio
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="glass-card p-4 h-100">
+          <span class="badge-pill-cyan mb-2">SUPPORT &amp; MAINTENANCE</span>
+          <h4 class="text-white fw-bold mb-2">Post-Launch Care You Can Count On</h4>
+          <ul class="list-unstyled small text-muted mb-0 d-flex flex-column gap-2">
+            <li><i class="bi bi-check-circle-fill text-cyan me-2"></i><strong class="text-white">30 / 60 / 90 days</strong> free bug &amp; technical support per plan</li>
+            <li><i class="bi bi-check-circle-fill text-cyan me-2"></i>Optional content updates &amp; feature additions quoted upfront</li>
+            <li><i class="bi bi-check-circle-fill text-cyan me-2"></i>Hours: <strong class="text-white">{{ business_hours }}</strong></li>
+            <li><i class="bi bi-check-circle-fill text-cyan me-2"></i>Direct support: <a href="tel:{{ phone_primary }}" class="text-cyan text-decoration-none" data-track-event="phone_click" data-track-label="trust_support_1">{{ phone_primary }}</a> / <a href="tel:{{ phone_secondary }}" class="text-cyan text-decoration-none" data-track-event="phone_click" data-track-label="trust_support_2">{{ phone_secondary }}</a></li>
+          </ul>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -916,7 +941,7 @@
               </div>
               <div class="min-w-0">
                 <div class="small text-muted">Primary Contact Line</div>
-                <a href="tel:8971987220" class="text-white fw-bold text-decoration-none fs-5">8971987220</a>
+                <a href="tel:{{ phone_primary }}" class="text-white fw-bold text-decoration-none fs-5" data-track-event="phone_click" data-track-label="home_contact_line_1">{{ phone_primary }}</a>
               </div>
             </div>
 
@@ -926,7 +951,7 @@
               </div>
               <div class="min-w-0">
                 <div class="small text-muted">Secondary Founder Line</div>
-                <a href="tel:7821964008" class="text-white fw-bold text-decoration-none fs-5">7821964008</a>
+                <a href="tel:{{ phone_secondary }}" class="text-white fw-bold text-decoration-none fs-5" data-track-event="phone_click" data-track-label="home_contact_line_2">{{ phone_secondary }}</a>
               </div>
             </div>
 
@@ -936,7 +961,17 @@
               </div>
               <div class="min-w-0">
                 <div class="small text-muted">WhatsApp Inquiry Link</div>
-                <a href="https://wa.me/918971987220?text=Hi%20AM%20Developers,%20I'd%20like%20to%20get%20started%20on%20my%20website" target="_blank" class="text-success fw-bold text-decoration-none fs-5">Direct WhatsApp Chat</a>
+                <a href="{{ whatsapp_primary_url }}" target="_blank" rel="noopener noreferrer" class="text-success fw-bold text-decoration-none fs-5" data-track-event="whatsapp_click" data-track-label="home_contact_whatsapp">Direct WhatsApp Chat</a>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+              <div class="bg-cyan bg-opacity-10 text-cyan rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
+                <i class="bi bi-geo-alt-fill fs-5"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="small text-muted">Service Area &amp; Hours</div>
+                <div class="text-white fw-semibold small">{{ service_area }} &bull; {{ business_hours }}</div>
               </div>
             </div>
           </div>
@@ -944,46 +979,11 @@
 
         <div class="col-lg-6">
           <div class="p-3 p-sm-4 rounded-4 bg-dark bg-opacity-75 border border-secondary border-opacity-25">
-            <h4 class="text-white fw-bold mb-3">Send Project Inquiry</h4>
-            <form action="{{ url_for('submit_inquiry') }}" method="POST">
-              <input type="hidden" name="source" value="Homepage Quick Form">
-              
-              <div class="mb-3">
-                <label class="form-label-custom">Your Name *</label>
-                <input type="text" name="name" class="form-control form-control-custom" placeholder="e.g. Ramesh Patel" required>
-              </div>
-
-              <div class="row g-2 mb-3">
-                <div class="col-sm-6">
-                  <label class="form-label-custom">Phone / WhatsApp *</label>
-                  <input type="tel" name="phone" class="form-control form-control-custom" placeholder="e.g. 9845012345" required>
-                </div>
-                <div class="col-sm-6">
-                  <label class="form-label-custom">Email Address</label>
-                  <input type="email" name="email" class="form-control form-control-custom" placeholder="name@business.com">
-                </div>
-              </div>
-
-              <div class="row g-2 mb-3">
-                <div class="col-sm-6">
-                  <label class="form-label-custom">Service Needed</label>
-                  <input type="text" name="service" id="serviceField" class="form-control form-control-custom" placeholder="e.g. Business Website">
-                </div>
-                <div class="col-sm-6">
-                  <label class="form-label-custom">Estimated Budget</label>
-                  <input type="text" name="budget" id="budgetField" class="form-control form-control-custom" placeholder="e.g. ₹2,999 - ₹5,000">
-                </div>
-              </div>
-
-              <div class="mb-3">
-                <label class="form-label-custom">Project Brief / Message</label>
-                <textarea name="message" id="messageField" rows="3" class="form-control form-control-custom" placeholder="Briefly describe what kind of website you are looking for..."></textarea>
-              </div>
-
-              <button type="submit" class="btn btn-gradient w-100 justify-content-center py-3">
-                <i class="bi bi-send-fill"></i> Submit Project Inquiry
-              </button>
-            </form>
+            <h4 class="text-white fw-bold mb-1">Start Your Project Inquiry</h4>
+            <p class="small text-muted mb-3">Share your requirements below and we'll respond with a clear plan &amp; quote.</p>
+            {% with form_source='Homepage Smart Form', form_prefix='home_inq', service_id='serviceField', budget_id='budgetField', message_id='messageField', message_rows=3, submit_label='Submit Project Inquiry' %}
+              {% include '_inquiry_form.html' %}
+            {% endwith %}
           </div>
         </div>
 

@@ -647,7 +647,7 @@ def _built_in_reply(session_row, user_message, page_context="/"):
             "reply": (
                 "We specialize in fast, high-converting digital products built with **Python Flask**, **SQL Server / SQLite**, and modern **Bootstrap 5**:\n\n"
                 "• **Corporate & Business Websites** *(from ₹2,999)*\n"
-                "• **E-Commerce & Online Stores** with UPI/Razorpay & WhatsApp Checkout *(from ₹7,999)*\n"
+                "• **E-Commerce & Online Stores** with UPI/Razorpay & WhatsApp Checkout *(from ₹9,999)*\n"
                 "• **Portfolio & Personal Branding Sites** *(from ₹2,999)*\n"
                 "• **Custom Web Applications & Admin Dashboards** *(from ₹12,999)*\n"
                 "• **Speed, SEO Optimization & Maintenance**"

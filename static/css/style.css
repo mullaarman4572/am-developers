@@ -2151,3 +2151,167 @@ h1, h2, h3, h4, h5, h6,
     scroll-behavior: auto !important;
   }
 }
+
+/* ===================================================================
+   Conversion Upgrade: Journey Strip, Smart Form Chips, Pricing Notes & Consent
+   =================================================================== */
+
+/* Hero Secondary CTAs */
+.hero-secondary-ctas .btn-sm {
+  font-size: 0.84rem;
+  padding: 8px 14px;
+}
+
+/* Simple Customer Journey Strip */
+.journey-strip-section {
+  background: rgba(14, 14, 18, 0.85);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.journey-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+}
+
+.journey-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #e4e4e7;
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.journey-step:hover {
+  color: #ffffff;
+  border-color: rgba(255, 23, 68, 0.45);
+  background: rgba(255, 23, 68, 0.12);
+}
+
+.journey-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF1744, #C90035);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.journey-arrow {
+  color: #6b7280;
+  font-size: 0.75rem;
+}
+
+/* Pricing hosting/domain condition callout */
+.pricing-condition-note {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 10px 12px;
+  line-height: 1.45;
+  font-size: 0.78rem;
+}
+
+/* Smart Project Inquiry Form Feature Checkboxes */
+.inquiry-features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 575.98px) {
+  .inquiry-features-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.feature-chip {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(12, 12, 16, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #e4e4e7;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+  user-select: none;
+  margin: 0;
+}
+
+.feature-chip:hover {
+  border-color: rgba(255, 23, 68, 0.45);
+  background: rgba(255, 23, 68, 0.08);
+}
+
+.feature-chip .form-check-input {
+  margin-top: 0;
+  flex-shrink: 0;
+  background-color: transparent;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.feature-chip .form-check-input:checked {
+  background-color: #FF1744;
+  border-color: #FF1744;
+}
+
+/* Form validation feedback visibility on dark theme */
+.smart-inquiry-form .invalid-feedback {
+  color: #ff8fa3;
+  font-size: 0.78rem;
+}
+
+.smart-inquiry-form .form-control-custom.is-invalid {
+  border-color: #FF1744;
+}
+
+.smart-inquiry-form .form-control-custom.is-valid {
+  border-color: #10b981;
+}
+
+/* Optional Privacy-Conscious Analytics Consent Banner */
+.consent-banner {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1080;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.consent-banner-inner {
+  pointer-events: auto;
+  max-width: 780px;
+  width: 100%;
+  background: rgba(14, 14, 18, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 23, 68, 0.38);
+  border-radius: 14px;
+  padding: 14px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+}

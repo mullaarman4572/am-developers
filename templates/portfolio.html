@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
-{% block title %}Our Portfolio | AM Developers - Star Bakery, Evolve Fitness, QR Generator & More{% endblock %}
+{% block title %}Website Development Portfolio | AM Developers{% endblock %}
+{% block meta_description %}Explore business websites, e-commerce storefronts, and custom web applications designed by AM Developers. Request a live walkthrough on WhatsApp.{% endblock %}
 
 {% block content %}
 <!-- Page Header -->
@@ -66,8 +67,11 @@
                 {% endfor %}
               </div>
               <div class="d-flex gap-2">
-                <a href="{{ project.live_url }}" target="_blank" class="btn btn-outline-glow btn-sm w-100 text-center">
-                  <i class="bi bi-whatsapp text-success me-1"></i> Inquire Like This
+                <a href="{{ url_for('contact', type=project.category ~ ' Website like ' ~ project.title) }}#inquiryForm" class="btn btn-gradient btn-sm flex-grow-1 justify-content-center" data-track-event="portfolio_click" data-track-label="portfolio_quote_{{ project.id }}">
+                  Request Similar
+                </a>
+                <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm px-3" title="Ask on WhatsApp" data-track-event="whatsapp_click" data-track-label="portfolio_wa_{{ project.id }}">
+                  <i class="bi bi-whatsapp"></i>
                 </a>
               </div>
             </div>

@@ -1,0 +1,81 @@
+{# Shared Smart Project Inquiry Form used on Homepage & Contact Page #}
+<form action="{{ url_for('submit_inquiry') }}" method="POST" class="smart-inquiry-form" novalidate data-form-source="{{ form_source | default('Contact Page Form') }}">
+  <input type="hidden" name="source" value="{{ form_source | default('Contact Page Form') }}">
+  {# Honeypot field hidden from real users to filter automated spam #}
+  <div class="d-none" aria-hidden="true">
+    <label for="{{ form_prefix | default('inq') }}_website_url">Leave this field blank</label>
+    <input type="text" id="{{ form_prefix | default('inq') }}_website_url" name="website_url" tabindex="-1" autocomplete="off">
+  </div>
+
+  <div class="inquiry-feedback d-none mb-3" role="alert"></div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <label class="form-label-custom" for="{{ form_prefix | default('inq') }}_name">Customer Name <span class="text-danger">*</span></label>
+      <input type="text" id="{{ form_prefix | default('inq') }}_name" name="name" class="form-control form-control-custom" placeholder="e.g. Ramesh Patel" minlength="2" maxlength="150" required>
+      <div class="invalid-feedback">Please enter your full name (at least 2 characters).</div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label-custom" for="{{ form_prefix | default('inq') }}_phone">Phone / WhatsApp Number <span class="text-danger">*</span></label>
+      <input type="tel" id="{{ form_prefix | default('inq') }}_phone" name="phone" class="form-control form-control-custom" placeholder="e.g. 9845012345" inputmode="tel" required>
+      <div class="invalid-feedback">Please enter a valid 10-digit phone or WhatsApp number.</div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <label class="form-label-custom" for="{{ form_prefix | default('inq') }}_email">Email Address</label>
+      <input type="email" id="{{ form_prefix | default('inq') }}_email" name="email" class="form-control form-control-custom" placeholder="you@business.com" maxlength="150">
+      <div class="invalid-feedback">Please enter a valid email address.</div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label-custom" for="{{ form_prefix | default('inq') }}_business">Business Name</label>
+      <input type="text" id="{{ form_prefix | default('inq') }}_business" name="business_name" class="form-control form-control-custom" placeholder="e.g. Star Bakery / Your Brand" maxlength="150">
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <label class="form-label-custom" for="{{ service_id | default('serviceField') }}">Website Type</label>
+      <select name="service" id="{{ service_id | default('serviceField') }}" class="form-select form-select-custom">
+        {% for opt in inquiry_website_types %}
+          <option value="{{ opt }}" {% if loop.index == 2 %}selected{% endif %}>{{ opt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label-custom" for="{{ budget_id | default('budgetField') }}">Project Budget</label>
+      <select name="budget" id="{{ budget_id | default('budgetField') }}" class="form-select form-select-custom">
+        {% for opt in inquiry_budget_options %}
+          <option value="{{ opt }}" {% if loop.index == 2 %}selected{% endif %}>{{ opt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label-custom d-block">Required Features <span class="text-muted fw-normal">(Select all that apply)</span></label>
+    <div class="inquiry-features-grid">
+      {% for feat in inquiry_feature_options %}
+      <label class="feature-chip">
+        <input type="checkbox" name="features" value="{{ feat }}" class="form-check-input me-2">
+        <span>{{ feat }}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="mb-4">
+    <label class="form-label-custom" for="{{ message_id | default('messageField') }}">Project Description</label>
+    <textarea name="message" id="{{ message_id | default('messageField') }}" rows="{{ message_rows | default(4) }}" class="form-control form-control-custom" maxlength="4000" placeholder="Tell us about your business, number of pages, reference sites, and goals..."></textarea>
+  </div>
+
+  <button type="submit" class="btn btn-gradient w-100 justify-content-center py-3 fs-6 smart-inquiry-submit">
+    <i class="bi bi-send-fill me-1"></i> <span>{{ submit_label | default('Get Free Consultation & Quote') }}</span>
+  </button>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 small text-muted">
+    <span><i class="bi bi-shield-lock-fill text-cyan me-1"></i> Your details stay private &amp; are never sold.</span>
+    <a href="{{ url_for('privacy') }}" class="text-cyan text-decoration-none">Privacy Policy</a>
+  </div>
+</form>

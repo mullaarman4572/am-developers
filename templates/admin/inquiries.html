@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}Manage Inquiries &amp; Messages | AM Developers Admin{% endblock %}
+{% block robots_meta %}noindex, nofollow{% endblock %}
 
 {% block content %}
 <div class="container py-4">
@@ -93,6 +94,9 @@
             <!-- Client Info -->
             <td>
               <div class="text-white fw-bold">{{ inq.name }}</div>
+              {% if inq.business_name %}
+                <div class="text-light small"><i class="bi bi-building me-1 text-purple"></i>{{ inq.business_name }}</div>
+              {% endif %}
               <div>
                 <a href="tel:{{ inq.phone }}" class="text-cyan text-decoration-none">
                   <i class="bi bi-telephone-fill me-1"></i>{{ inq.phone }}
@@ -100,7 +104,7 @@
               </div>
               {% if inq.email %}
                 <div class="text-muted small">
-                  <i class="bi bi-envelope me-1"></i>{{ inq.email }}
+                  <i class="bi bi-envelope me-1"></i><a href="mailto:{{ inq.email }}" class="text-muted text-decoration-none">{{ inq.email }}</a>
                 </div>
               {% else %}
                 <div class="text-warning small" style="font-size: 0.75rem;">
@@ -110,9 +114,19 @@
             </td>
 
             <!-- Requirements -->
-            <td style="max-width: 260px;">
+            <td style="max-width: 280px;">
               <div class="text-white fw-semibold">{{ inq.service or 'Web Development' }}</div>
               <div class="text-purple small fw-bold mb-1">Budget: {{ inq.budget or 'Flexible' }}</div>
+              {% if inq.required_features %}
+                <div class="d-flex flex-wrap gap-1 mb-1">
+                  {% for feat in inq.required_features.split(',')[:3] %}
+                    <span class="badge bg-dark border border-secondary border-opacity-50 text-light" style="font-size: 0.65rem;">{{ feat.strip() }}</span>
+                  {% endfor %}
+                  {% if inq.required_features.split(',')|length > 3 %}
+                    <span class="badge bg-secondary" style="font-size: 0.65rem;">+{{ inq.required_features.split(',')|length - 3 }} more</span>
+                  {% endif %}
+                </div>
+              {% endif %}
               {% if inq.message %}
                 <div class="p-2 rounded bg-dark bg-opacity-75 border border-secondary border-opacity-25 small text-muted text-truncate" style="max-width: 260px;" title="{{ inq.message }}">
                   {{ inq.message }}
@@ -152,7 +166,7 @@
                 </button>
 
                 <!-- WhatsApp Button -->
-                <a href="https://wa.me/91{{ inq.phone }}?text=Hello%20{{ inq.name }},%20this%20is%20AM%20Developers%20following%20up%20on%20your%20inquiry%20for%20{{ inq.service }}!%20When%20would%20be%20a%20good%20time%20to%20discuss?" target="_blank" class="btn btn-sm btn-whatsapp" title="Message on WhatsApp">
+                <a href="https://wa.me/91{{ inq.phone | replace('+', '') | replace(' ', '') | replace('-', '') }}?text={{ ('Hello ' ~ inq.name ~ ', this is AM Developers following up on your inquiry #' ~ inq.id ~ ' for ' ~ (inq.service or 'Web Development') ~ '. When would be a good time to discuss?') | urlencode }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-whatsapp" title="Message on WhatsApp">
                   <i class="bi bi-whatsapp"></i>
                 </a>
 
@@ -298,6 +312,9 @@
               <div class="row g-2 small">
                 <div class="col-sm-6">
                   <div><span class="text-muted">Client:</span> <strong class="text-white">{{ inq.name }}</strong></div>
+                  {% if inq.business_name %}
+                  <div><span class="text-muted">Business:</span> <strong class="text-white">{{ inq.business_name }}</strong></div>
+                  {% endif %}
                   <div><span class="text-muted">Phone:</span> <a href="tel:{{ inq.phone }}" class="text-cyan">{{ inq.phone }}</a></div>
                   <div><span class="text-muted">Email:</span> <span class="text-white">{{ inq.email or 'N/A' }}</span></div>
                 </div>
@@ -305,8 +322,19 @@
                   <div><span class="text-muted">Service:</span> <strong class="text-white">{{ inq.service }}</strong></div>
                   <div><span class="text-muted">Budget:</span> <span class="text-purple fw-bold">{{ inq.budget }}</span></div>
                   <div><span class="text-muted">Status:</span> <span class="badge bg-secondary">{{ inq.status }}</span></div>
+                  <div><span class="text-muted">Source:</span> <span class="text-light">{{ inq.source or 'Contact Form' }}</span></div>
                 </div>
               </div>
+              {% if inq.required_features %}
+              <div class="mt-3 pt-2 border-top border-secondary border-opacity-25">
+                <div class="text-muted small fw-bold mb-1">REQUIRED FEATURES:</div>
+                <div class="d-flex flex-wrap gap-1">
+                  {% for feat in inq.required_features.split(',') %}
+                    <span class="portfolio-tag">{{ feat.strip() }}</span>
+                  {% endfor %}
+                </div>
+              </div>
+              {% endif %}
               {% if inq.message %}
               <div class="mt-3 pt-2 border-top border-secondary border-opacity-25">
                 <div class="text-muted small fw-bold mb-1">ORIGINAL INQUIRY MESSAGE:</div>

@@ -1,10 +1,12 @@
 import os
 import json
+import re
 import uuid
 from functools import wraps
+from urllib.parse import quote
 from flask import (
     Flask, render_template, request, redirect,
-    url_for, flash, session, jsonify
+    url_for, flash, session, jsonify, Response
 )
 from werkzeug.middleware.proxy_fix import ProxyFix
 from dotenv import load_dotenv
@@ -23,6 +25,177 @@ app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'amdevelopers_super_secret_k
 # Initialize database & tables on startup (SQL Server locally, SQLite fallback on Linux/Render)
 database.init_db()
 
+# ==========================================
+# CENTRALIZED BUSINESS, PRICING & WHATSAPP CONFIG
+# Single source of truth shared across Homepage, Pricing, Calculator & Forms
+# ==========================================
+PHONE_PRIMARY = '8971987220'
+PHONE_SECONDARY = '7821964008'
+EMAIL_PRIMARY = 'contact@amdevelopers.in'
+DEFAULT_SITE_URL = 'https://am-developers.onrender.com'
+WHATSAPP_DEFAULT_MESSAGE = (
+    'Hello AM Developers, I am interested in developing a professional website '
+    'for my business. Please share the details.'
+)
+
+PRICING_PACKAGES = [
+    {
+        'key': 'starter',
+        'name': 'Starter Package',
+        'calc_name': 'Starter Business Website',
+        'form_service': 'Starter Business Website (₹2,999)',
+        'badge': 'Basic',
+        'badge_class': 'bg-secondary',
+        'price': 2999,
+        'price_display': '₹2,999',
+        'budget_value': '₹2,999',
+        'delivery_days': 3,
+        'delivery': '3 – 4 Days',
+        'pages': '1 to 3 Custom Pages',
+        'support': '30 Days Free Technical Support',
+        'hosting_note': 'Domain (.com / .in) & hosting billed separately at actual provider cost. Free setup guidance & 100% ownership.',
+        'ideal_for': 'Local businesses, clinics, freelancers, and new shops.',
+        'featured': False,
+        'cta_label': 'Get Started — Starter',
+        'features': [
+            '1 to 3 Custom Responsive Pages',
+            'Mobile, Tablet & Desktop Ready UI',
+            'WhatsApp Instant Chat Button',
+            'Smart Contact & Inquiry Lead Form',
+            'Google Maps Location Embed',
+            'Social Media Profile Links',
+            'Basic SEO Title & Meta Tags',
+        ],
+    },
+    {
+        'key': 'pro',
+        'name': 'Growth / Pro',
+        'calc_name': 'Growth / Pro Business Website',
+        'form_service': 'Growth / Pro Business Website (₹5,499)',
+        'badge': 'Best Value',
+        'badge_class': 'bg-cyan text-dark fw-bold',
+        'price': 5499,
+        'price_display': '₹5,499',
+        'budget_value': '₹5,499',
+        'delivery_days': 4,
+        'delivery': '4 – 5 Days',
+        'pages': 'Up to 7 Custom Pages',
+        'support': '60 Days Priority Support',
+        'hosting_note': 'Domain (.com / .in) & hosting billed separately at actual provider cost. Free deployment & SSL setup support.',
+        'ideal_for': 'Growing businesses looking for steady leads and local Google visibility.',
+        'featured': True,
+        'cta_label': 'Get Started — Growth / Pro',
+        'features': [
+            'Up to 7 Custom Designed Pages',
+            'Brand-Matched Premium Responsive UI',
+            'Interactive Quote / Cost Calculator',
+            'WhatsApp Dual Founder Lead Routing',
+            'Local SEO, Schema & Meta Setup',
+            'Google Search Console Setup',
+            'High-Speed Performance Optimization',
+        ],
+    },
+    {
+        'key': 'ecommerce',
+        'name': 'E-Commerce Store',
+        'calc_name': 'E-Commerce Online Store',
+        'form_service': 'E-Commerce Online Store (₹9,999)',
+        'badge': 'E-Shop',
+        'badge_class': 'bg-purple',
+        'price': 9999,
+        'price_display': '₹9,999',
+        'budget_value': '₹9,999',
+        'delivery_days': 6,
+        'delivery': '6 – 7 Days',
+        'pages': 'Full Product Catalog + Cart',
+        'support': '90 Days Dedicated Support',
+        'hosting_note': 'Domain, hosting & payment gateway transaction fees billed directly by providers at actual cost. 100% ownership.',
+        'ideal_for': 'Bakeries, boutiques, retail stores, and direct-to-consumer sellers.',
+        'featured': False,
+        'cta_label': 'Get Started — E-Commerce',
+        'features': [
+            'Product Catalog & Categories',
+            'Interactive Shopping Cart System',
+            'WhatsApp 1-Click Order Checkout',
+            'UPI & Online Payment Gateway',
+            'Admin Panel for Products & Prices',
+            'Order Management (SQL Database)',
+            'Discount Coupon Codes Feature',
+        ],
+    },
+]
+
+CUSTOM_APP_PACKAGE = {
+    'key': 'custom',
+    'name': 'Custom Web App',
+    'calc_name': 'Custom Web Application',
+    'form_service': 'Custom Web Application (₹12,999+)',
+    'badge': 'Advanced',
+    'price': 12999,
+    'price_display': '₹12,999+',
+    'budget_value': '₹12,999+',
+    'delivery_days': 10,
+    'delivery': '10 – 14 Days',
+    'support': '90 Days Technical Support',
+    'hosting_note': 'Cloud hosting, domain & any paid third-party APIs billed at actual provider cost.',
+    'ideal_for': 'Python Flask portals, admin dashboards, booking/tracking tools, and SaaS MVPs.',
+}
+
+INQUIRY_WEBSITE_TYPES = [
+    'Starter Business Website (₹2,999)',
+    'Growth / Pro Business Website (₹5,499)',
+    'E-Commerce Online Store (₹9,999)',
+    'Custom Web Application (₹12,999+)',
+    'Portfolio / Personal Website (₹2,999)',
+    'Website Redesign / Speed & SEO Upgrade',
+    'Other / General Consultation',
+]
+
+INQUIRY_BUDGET_OPTIONS = [
+    '₹2,999',
+    '₹5,499',
+    '₹9,999',
+    '₹12,999+',
+    'Flexible / Need Recommendation',
+]
+
+INQUIRY_FEATURE_OPTIONS = [
+    'Mobile Responsive Design',
+    'WhatsApp Integration',
+    'Online Payments / UPI',
+    'Admin CMS Panel',
+    'SEO & Google Maps Setup',
+    'Lead / Quote Form',
+    'Product Catalog & Cart',
+    'Custom Dashboard / Booking',
+]
+
+def _get_validated_ga_id():
+    """Returns GA4 Measurement ID only if explicitly set and validly formatted."""
+    raw = os.environ.get('GA_MEASUREMENT_ID', '').strip()
+    if re.fullmatch(r'G-[A-Z0-9]{6,15}', raw):
+        return raw
+    return ''
+
+def _get_site_url():
+    env_url = os.environ.get('SITE_URL', '').strip()
+    if env_url:
+        return env_url.rstrip('/')
+    return DEFAULT_SITE_URL
+
+def _build_whatsapp_url(phone, message=None):
+    text = message if message is not None else WHATSAPP_DEFAULT_MESSAGE
+    return f"https://wa.me/91{phone}?text={quote(text)}"
+
+def _validate_phone(phone_raw):
+    digits = re.sub(r'\D', '', phone_raw or '')
+    return 10 <= len(digits) <= 15
+
+def _validate_email(email_raw):
+    if not email_raw:
+        return True
+    return bool(re.fullmatch(r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}', email_raw))
+
 def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
@@ -32,16 +205,30 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
-# Context processor for global company contact details & stats
+# Context processor for global company contact details, pricing & stats
 @app.context_processor
 def inject_global_data():
     inquiry_stats = database.get_inquiry_stats()
+    site_url = _get_site_url()
     return {
         'company_name': 'AM Developers',
         'tagline': 'Custom High-Performance Websites Built for Growing Businesses',
-        'phone_primary': '8971987220',
-        'phone_secondary': '7821964008',
-        'email_primary': 'contact@amdevelopers.in',
+        'phone_primary': PHONE_PRIMARY,
+        'phone_secondary': PHONE_SECONDARY,
+        'email_primary': EMAIL_PRIMARY,
+        'business_hours': 'Mon – Sat: 9:00 AM – 9:00 PM IST',
+        'service_area': 'Maharashtra & All India',
+        'site_url': site_url,
+        'whatsapp_default_message': WHATSAPP_DEFAULT_MESSAGE,
+        'whatsapp_primary_url': _build_whatsapp_url(PHONE_PRIMARY),
+        'whatsapp_secondary_url': _build_whatsapp_url(PHONE_SECONDARY),
+        'whatsapp_url_for': _build_whatsapp_url,
+        'pricing_packages': PRICING_PACKAGES,
+        'custom_app_package': CUSTOM_APP_PACKAGE,
+        'inquiry_website_types': INQUIRY_WEBSITE_TYPES,
+        'inquiry_budget_options': INQUIRY_BUDGET_OPTIONS,
+        'inquiry_feature_options': INQUIRY_FEATURE_OPTIONS,
+        'ga_measurement_id': _get_validated_ga_id(),
         'current_year': 2026,
         'inquiry_stats': inquiry_stats,
         'smtp_configured': email_service.is_smtp_configured()
@@ -86,6 +273,52 @@ def about():
 def contact():
     return render_template('contact.html', active_page='contact')
 
+@app.route('/privacy')
+def privacy():
+    return render_template('privacy.html', active_page='privacy')
+
+@app.route('/robots.txt')
+def robots_txt():
+    site_url = _get_site_url()
+    content = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /admin/\n"
+        "Disallow: /api/\n"
+        "Disallow: /inquiries\n"
+        f"Sitemap: {site_url}/sitemap.xml\n"
+    )
+    return Response(content, mimetype='text/plain')
+
+@app.route('/sitemap.xml')
+def sitemap_xml():
+    site_url = _get_site_url()
+    pages = [
+        ('/', 'weekly', '1.0'),
+        ('/services', 'monthly', '0.9'),
+        ('/portfolio', 'weekly', '0.9'),
+        ('/pricing', 'weekly', '0.9'),
+        ('/about', 'monthly', '0.7'),
+        ('/contact', 'monthly', '0.9'),
+        ('/track-inquiry', 'monthly', '0.5'),
+        ('/privacy', 'yearly', '0.3'),
+    ]
+    urls_xml = '\n'.join(
+        f"  <url>\n"
+        f"    <loc>{site_url}{path}</loc>\n"
+        f"    <changefreq>{freq}</changefreq>\n"
+        f"    <priority>{prio}</priority>\n"
+        f"  </url>"
+        for path, freq, prio in pages
+    )
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f'{urls_xml}\n'
+        '</urlset>\n'
+    )
+    return Response(xml, mimetype='application/xml')
+
 # Direct link for owners or visitors looking for inquiries
 @app.route('/inquiries')
 def inquiries_redirect():
@@ -96,23 +329,62 @@ def inquiries_redirect():
 
 @app.route('/submit-inquiry', methods=['POST'])
 def submit_inquiry():
-    name = request.form.get('name', '').strip()
-    email = request.form.get('email', '').strip()
-    phone = request.form.get('phone', '').strip()
-    service = request.form.get('service', 'General Inquiry').strip()
-    budget = request.form.get('budget', 'Flexible').strip()
-    message = request.form.get('message', '').strip()
-    source = request.form.get('source', 'Contact Form').strip()
+    is_ajax = (
+        request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+        or request.is_json
+    )
 
-    if not name or not phone:
-        flash('Please provide both your name and phone number so we can reach you!', 'danger')
+    # Anti-spam honeypot: bots typically fill hidden fields
+    if request.form.get('website_url', '').strip():
+        if is_ajax:
+            return jsonify({'status': 'success', 'message': 'Thank you! Your inquiry has been received.'})
+        return redirect(url_for('contact'))
+
+    name = request.form.get('name', '').strip()[:150]
+    email = request.form.get('email', '').strip()[:150]
+    phone = request.form.get('phone', '').strip()[:50]
+    business_name = request.form.get('business_name', '').strip()[:150]
+    service = request.form.get('service', 'General Inquiry').strip()[:150] or 'General Inquiry'
+    budget = request.form.get('budget', 'Flexible').strip()[:100] or 'Flexible'
+    features_list = [f.strip()[:60] for f in request.form.getlist('features') if f.strip()]
+    extra_features = request.form.get('required_features', '').strip()
+    if extra_features and not features_list:
+        required_features = extra_features[:500]
+    else:
+        required_features = ', '.join(dict.fromkeys(features_list))[:500]
+    message = request.form.get('message', '').strip()[:4000]
+    source = request.form.get('source', 'Contact Form').strip()[:100] or 'Contact Form'
+
+    errors = []
+    if len(name) < 2:
+        errors.append('Please enter your full name (at least 2 characters).')
+    if not _validate_phone(phone):
+        errors.append('Please enter a valid 10 to 15 digit phone or WhatsApp number.')
+    if not _validate_email(email):
+        errors.append('Please enter a valid email address (or leave it blank).')
+
+    if errors:
+        error_text = ' '.join(errors)
+        if is_ajax:
+            return jsonify({'status': 'error', 'errors': errors, 'message': error_text}), 400
+        flash(error_text, 'danger')
         return redirect(request.referrer or url_for('contact'))
 
-    inquiry_id = database.add_inquiry(name, email, phone, service, budget, message, source=source)
-    
+    inquiry_id = database.add_inquiry(
+        name=name,
+        email=email,
+        phone=phone,
+        service=service,
+        budget=budget,
+        message=message,
+        source=source,
+        business_name=business_name,
+        required_features=required_features,
+    )
+
     # Fetch newly created inquiry
     created_inq = database.get_inquiry(inquiry_id)
-    
+
     # Automatically send confirmation email if customer provided email
     if email and created_inq:
         try:
@@ -120,15 +392,18 @@ def submit_inquiry():
         except Exception as e:
             print(f"[SUBMIT INQUIRY] Notice: Email confirmation skipped: {e}")
 
-    flash(f'Thank you, {name}! Your inquiry #{inquiry_id} has been registered. You can track updates and messages here.', 'success')
+    success_msg = (
+        f'Thank you, {name}! Your inquiry #{inquiry_id} has been saved. '
+        f'Our founders will contact you shortly — you can track live updates below.'
+    )
+    flash(success_msg, 'success')
 
-    # Check if client asked for JSON (e.g., AJAX from calculator or modal)
-    if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.is_json:
+    if is_ajax:
         return jsonify({
             'status': 'success',
             'inquiry_id': inquiry_id,
             'track_url': url_for('track_inquiry', inquiry_id=inquiry_id, new=1),
-            'message': 'Inquiry submitted successfully!'
+            'message': success_msg
         })
 
     # Redirect straight to customer tracking view so they can see their inquiry and messages

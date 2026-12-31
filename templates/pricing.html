@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
-{% block title %}Affordable Website Pricing Packages | AM Developers - Starting ₹2,999{% endblock %}
+{% block title %}Website Development Pricing | AM Developers - Starting ₹2,999{% endblock %}
+{% block meta_description %}Clear, affordable website development packages in Maharashtra by AM Developers. Starter ₹2,999, Growth/Pro ₹5,499, E-Commerce Store ₹9,999, and Custom Web Apps ₹12,999+.{% endblock %}
 
 {% block content %}
 <!-- Page Header -->
@@ -9,121 +10,54 @@
     <span class="section-badge badge-pill-cyan mb-3">AFFORDABLE WEB PACKAGES</span>
     <h1 class="text-white fw-black display-5 mb-3">Simple, Transparent &amp; Honest Pricing</h1>
     <p class="text-muted fs-5 mx-auto" style="max-width: 680px;">
-      No surprise renewal fees, no agency bloat. High-quality websites delivered fast, starting at just ₹2,999 with direct founder support.
+      Clear deliverables, timelines, hosting terms, and support included on every package — matching our Cost Calculator rupee for rupee.
     </p>
   </div>
 </section>
 
-<!-- Main Pricing Cards -->
+<!-- Main Pricing Cards (Rendered from single source of truth `pricing_packages`) -->
 <section class="pb-5">
   <div class="container">
     <div class="row g-4 align-items-stretch mb-5">
-      
-      <!-- Package 1: Starter -->
+      {% for pkg in pricing_packages %}
       <div class="col-lg-4">
-        <div class="glass-card pricing-card">
+        <div class="glass-card pricing-card {% if pkg.featured %}featured{% endif %}">
+          {% if pkg.featured %}<div class="popular-badge">MOST POPULAR</div>{% endif %}
           <div>
             <div class="d-flex justify-content-between align-items-center">
-              <h4 class="text-white fw-bold mb-0">Starter Package</h4>
-              <span class="badge bg-secondary">Basic</span>
+              <h4 class="text-white fw-bold mb-0">{{ pkg.name }}</h4>
+              <span class="badge {{ pkg.badge_class }}">{{ pkg.badge }}</span>
             </div>
-            <p class="small text-muted mt-2 mb-0">Ideal for small local businesses, personal services, and clinics.</p>
-            
-            <div class="pricing-amount">₹2,999</div>
-            <div class="pricing-delivery">
-              <i class="bi bi-lightning-charge-fill"></i> Delivery: 3 - 4 Days
+            <p class="small text-muted mt-2 mb-0">{{ pkg.ideal_for }}</p>
+
+            <div class="pricing-amount {% if pkg.featured %}text-gradient{% endif %}">{{ pkg.price_display }}</div>
+            <div class="pricing-delivery {% if pkg.featured %}text-cyan{% endif %}">
+              <i class="bi bi-lightning-charge-fill"></i> Delivery: {{ pkg.delivery }}
             </div>
 
             <ul class="pricing-checklist">
-              <li><i class="bi bi-check-circle-fill"></i> 1 to 3 Custom Designed Pages</li>
-              <li><i class="bi bi-check-circle-fill"></i> Mobile, Tablet &amp; Desktop Responsive</li>
-              <li><i class="bi bi-check-circle-fill"></i> WhatsApp Instant Chat Integration</li>
-              <li><i class="bi bi-check-circle-fill"></i> Contact &amp; Inquiry Lead Form</li>
-              <li><i class="bi bi-check-circle-fill"></i> Google Maps Business Embed</li>
-              <li><i class="bi bi-check-circle-fill"></i> Social Media Profiles Links</li>
-              <li><i class="bi bi-check-circle-fill"></i> 30 Days Free Technical Support</li>
+              {% for feat in pkg.features %}
+              <li><i class="bi bi-check-circle-fill"></i> {% if loop.first and pkg.featured %}<strong>{{ feat }}</strong>{% else %}{{ feat }}{% endif %}</li>
+              {% endfor %}
+              <li><i class="bi bi-headset"></i> <strong>{{ pkg.support }}</strong></li>
             </ul>
+
+            <div class="pricing-condition-note small text-muted mb-3">
+              <i class="bi bi-globe text-cyan me-1"></i> {{ pkg.hosting_note }}
+            </div>
           </div>
 
-          <div>
-            <a href="https://wa.me/918971987220?text=Hi%20AM%20Developers,%20I%20want%20to%20get%20started%20with%20the%20Starter%20Package%20(₹2,999)" target="_blank" class="btn btn-outline-glow w-100 justify-content-center">
-              <i class="bi bi-whatsapp text-success me-1"></i> Choose Starter Plan
+          <div class="d-flex flex-column gap-2">
+            <a href="{{ url_for('contact', plan=pkg.form_service, budget=pkg.budget_value) }}#inquiryForm" class="btn {% if pkg.featured %}btn-gradient py-3{% else %}btn-outline-glow{% endif %} w-100 justify-content-center" data-track-event="pricing_cta_click" data-track-label="pricing_{{ pkg.key }}_get_started">
+              <i class="bi bi-rocket-takeoff-fill"></i> Get Started
+            </a>
+            <a href="{{ whatsapp_url_for(phone_primary, whatsapp_default_message ~ ' Interested in ' ~ pkg.name ~ ' (' ~ pkg.price_display ~ ').') }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary text-light w-100 justify-content-center d-inline-flex align-items-center gap-1" data-track-event="whatsapp_click" data-track-label="pricing_{{ pkg.key }}_whatsapp">
+              <i class="bi bi-whatsapp text-success"></i> Discuss on WhatsApp
             </a>
           </div>
         </div>
       </div>
-
-      <!-- Package 2: Growth / Pro (Featured) -->
-      <div class="col-lg-4">
-        <div class="glass-card pricing-card featured">
-          <div class="popular-badge">MOST POPULAR</div>
-          <div>
-            <div class="d-flex justify-content-between align-items-center">
-              <h4 class="text-white fw-bold mb-0">Growth / Pro</h4>
-              <span class="badge bg-cyan text-dark fw-bold">Best Value</span>
-            </div>
-            <p class="small text-muted mt-2 mb-0">Complete solution for established businesses seeking consistent clients.</p>
-            
-            <div class="pricing-amount text-gradient">₹5,499</div>
-            <div class="pricing-delivery text-cyan">
-              <i class="bi bi-lightning-charge-fill"></i> Delivery: 4 - 5 Days
-            </div>
-
-            <ul class="pricing-checklist">
-              <li><i class="bi bi-check-circle-fill"></i> <strong>Up to 7 Custom Designed Pages</strong></li>
-              <li><i class="bi bi-check-circle-fill"></i> Custom Dark Obsidian / Brand-Matched UI</li>
-              <li><i class="bi bi-check-circle-fill"></i> Interactive Quote/Cost Calculator</li>
-              <li><i class="bi bi-check-circle-fill"></i> WhatsApp Dual Founder Routing</li>
-              <li><i class="bi bi-check-circle-fill"></i> Local SEO &amp; Meta Description Setup</li>
-              <li><i class="bi bi-check-circle-fill"></i> Google Search Console Integration</li>
-              <li><i class="bi bi-check-circle-fill"></i> Blazing-Fast Speed Optimization</li>
-              <li><i class="bi bi-check-circle-fill"></i> 60 Days Priority Support</li>
-            </ul>
-          </div>
-
-          <div>
-            <a href="https://wa.me/918971987220?text=Hi%20AM%20Developers,%20I%20want%20to%20get%20started%20with%20the%20Growth/Pro%20Package%20(₹5,499)" target="_blank" class="btn btn-gradient w-100 justify-content-center py-3">
-              <i class="bi bi-whatsapp"></i> Choose Growth Plan
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Package 3: E-Commerce Store -->
-      <div class="col-lg-4">
-        <div class="glass-card pricing-card">
-          <div>
-            <div class="d-flex justify-content-between align-items-center">
-              <h4 class="text-white fw-bold mb-0">E-Commerce Store</h4>
-              <span class="badge bg-purple">E-Shop</span>
-            </div>
-            <p class="small text-muted mt-2 mb-0">Sell your products directly with automated cart &amp; WhatsApp checkout.</p>
-            
-            <div class="pricing-amount">₹9,999</div>
-            <div class="pricing-delivery">
-              <i class="bi bi-lightning-charge-fill"></i> Delivery: 6 - 7 Days
-            </div>
-
-            <ul class="pricing-checklist">
-              <li><i class="bi bi-check-circle-fill"></i> Unlimited Product Showcase Catalog</li>
-              <li><i class="bi bi-check-circle-fill"></i> Interactive Shopping Cart System</li>
-              <li><i class="bi bi-check-circle-fill"></i> WhatsApp 1-Click Order Generation</li>
-              <li><i class="bi bi-check-circle-fill"></i> UPI &amp; Online Payment Gateway</li>
-              <li><i class="bi bi-check-circle-fill"></i> Admin Panel for Products &amp; Prices</li>
-              <li><i class="bi bi-check-circle-fill"></i> Customer Order Management (SQL Database)</li>
-              <li><i class="bi bi-check-circle-fill"></i> Discount Coupon Codes Feature</li>
-              <li><i class="bi bi-check-circle-fill"></i> 90 Days Dedicated Support</li>
-            </ul>
-          </div>
-
-          <div>
-            <a href="https://wa.me/918971987220?text=Hi%20AM%20Developers,%20I%20want%20to%20get%20started%20with%20the%20E-Commerce%20Package%20(₹9,999)" target="_blank" class="btn btn-outline-glow w-100 justify-content-center">
-              <i class="bi bi-whatsapp text-success me-1"></i> Choose E-Commerce Plan
-            </a>
-          </div>
-        </div>
-      </div>
-
+      {% endfor %}
     </div>
 
     <!-- Feature Comparison Table -->
@@ -225,10 +159,10 @@
         Use our interactive Cost Calculator on the homepage to mix and match exact features, or talk directly with our founders at <strong>8971987220</strong> / <strong>7821964008</strong>.
       </p>
       <div class="d-flex flex-wrap justify-content-center gap-3">
-        <a href="{{ url_for('index') }}#calculatorSection" class="btn btn-gradient px-4">
+        <a href="{{ url_for('index') }}#calculatorSection" class="btn btn-gradient px-4" data-track-event="pricing_cta_click" data-track-label="pricing_open_calculator">
           <i class="bi bi-calculator me-1"></i> Open Cost Calculator
         </a>
-        <a href="https://wa.me/917821964008?text=Hi%20AM%20Developers,%20I'd%20like%20a%20custom%20price%20quote" target="_blank" class="btn btn-whatsapp px-4">
+        <a href="{{ whatsapp_secondary_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp px-4" data-track-event="whatsapp_click" data-track-label="pricing_bottom_whatsapp">
           <i class="bi bi-whatsapp me-1"></i> Chat on WhatsApp
         </a>
       </div>

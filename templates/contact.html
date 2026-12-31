@@ -1,21 +1,22 @@
 {% extends "base.html" %}
 
-{% block title %}Contact Us | AM Developers - Phone: 8971987220 &amp; 7821964008{% endblock %}
+{% block title %}Contact AM Developers | Free Website Consultation &amp; Quote{% endblock %}
+{% block meta_description %}Start your website project with AM Developers. Fill out our smart project inquiry form or chat on WhatsApp (8971987220 / 7821964008) for a free consultation.{% endblock %}
 
 {% block content %}
 <!-- Page Header -->
 <section class="py-4 py-md-5 text-center position-relative">
   <div class="container py-2 py-md-4">
-    <span class="section-badge badge-pill-cyan mb-3">GET IN TOUCH</span>
-    <h1 class="text-white fw-black display-5 mb-3">Let's Discuss Your Website Project</h1>
+    <span class="section-badge badge-pill-cyan mb-3">FREE CONSULTATION &amp; QUOTE</span>
+    <h1 class="text-white fw-black display-5 mb-3">Let's Build Your Business Website</h1>
     <p class="text-muted fs-5 mx-auto" style="max-width: 680px;">
-      Have a question, need an urgent quote, or ready to launch your business online? Reach out directly via phone, WhatsApp, or through our quick inquiry form.
+      Tell us about your business goals using the project inquiry form below, or connect instantly on WhatsApp or phone for a quick quote.
     </p>
   </div>
 </section>
 
 <!-- Contact Info & Form Section -->
-<section class="pb-5">
+<section class="pb-5" id="inquiryForm">
   <div class="container">
     <div class="row g-4 g-lg-5">
       
@@ -26,7 +27,7 @@
             <span class="badge-pill-purple mb-3">DIRECT CHANNELS</span>
             <h3 class="text-white fw-bold mb-4">Reach Our Founders Directly</h3>
             <p class="text-muted mb-4">
-              At AM Developers, you don't talk to automated phone trees. You connect straight with the people who will design and build your website.
+              At AM Developers, you connect directly with the developers who will design and build your website — no middlemen, no automated phone trees.
             </p>
 
             <div class="d-flex flex-column gap-4 mb-4">
@@ -38,8 +39,8 @@
                 </div>
                 <div class="min-w-0">
                   <div class="small text-muted">Primary Technical Line</div>
-                  <a href="tel:8971987220" class="text-white fw-bold fs-5 text-decoration-none d-block">8971987220</a>
-                  <a href="https://wa.me/918971987220?text=Hello%20AM%20Developers,%20I'm%20interested%20in%20a%20website" target="_blank" class="small text-success text-decoration-none fw-semibold">
+                  <a href="tel:{{ phone_primary }}" class="text-white fw-bold fs-5 text-decoration-none d-block" data-track-event="phone_click" data-track-label="contact_line_1">{{ phone_primary }}</a>
+                  <a href="{{ whatsapp_primary_url }}" target="_blank" rel="noopener noreferrer" class="small text-success text-decoration-none fw-semibold" data-track-event="whatsapp_click" data-track-label="contact_wa_1">
                     <i class="bi bi-whatsapp"></i> Chat on WhatsApp Line 1 &rarr;
                   </a>
                 </div>
@@ -52,8 +53,8 @@
                 </div>
                 <div class="min-w-0">
                   <div class="small text-muted">Client Relations &amp; Support</div>
-                  <a href="tel:7821964008" class="text-white fw-bold fs-5 text-decoration-none d-block">7821964008</a>
-                  <a href="https://wa.me/917821964008?text=Hello%20AM%20Developers,%20I'm%20interested%20in%20a%20website" target="_blank" class="small text-success text-decoration-none fw-semibold">
+                  <a href="tel:{{ phone_secondary }}" class="text-white fw-bold fs-5 text-decoration-none d-block" data-track-event="phone_click" data-track-label="contact_line_2">{{ phone_secondary }}</a>
+                  <a href="{{ whatsapp_secondary_url }}" target="_blank" rel="noopener noreferrer" class="small text-success text-decoration-none fw-semibold" data-track-event="whatsapp_click" data-track-label="contact_wa_2">
                     <i class="bi bi-whatsapp"></i> Chat on WhatsApp Line 2 &rarr;
                   </a>
                 </div>
@@ -66,20 +67,20 @@
                 </div>
                 <div class="min-w-0">
                   <div class="small text-muted">Official Email</div>
-                  <a href="mailto:contact@amdevelopers.in" class="text-white fw-bold fs-6 text-decoration-none d-block text-break">contact@amdevelopers.in</a>
+                  <a href="mailto:{{ email_primary }}" class="text-white fw-bold fs-6 text-decoration-none d-block text-break">{{ email_primary }}</a>
                   <span class="small text-muted">Typical response within 2 hours</span>
                 </div>
               </div>
 
-              <!-- Operating Hours -->
+              <!-- Operating Hours & Area -->
               <div class="d-flex align-items-start gap-3">
                 <div class="bg-secondary bg-opacity-10 text-secondary rounded-circle p-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 52px; height: 52px;">
                   <i class="bi bi-clock-history fs-4 text-light"></i>
                 </div>
                 <div class="min-w-0">
-                  <div class="small text-muted">Consultation Hours</div>
-                  <div class="text-white fw-semibold">Monday – Saturday</div>
-                  <span class="small text-muted">9:00 AM – 8:00 PM IST (WhatsApp 24/7)</span>
+                  <div class="small text-muted">Service Area &amp; Hours</div>
+                  <div class="text-white fw-semibold">{{ service_area }}</div>
+                  <span class="small text-muted">{{ business_hours }}</span>
                 </div>
               </div>
 
@@ -87,74 +88,23 @@
           </div>
 
           <div class="p-3 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25 small text-muted">
-            💡 <strong class="text-white">Need an immediate quote?</strong> Click any WhatsApp link or call us directly. We provide ballpark estimates in under 5 minutes!
+            💡 <strong class="text-white">Need an immediate quote?</strong> Click any WhatsApp button or call us directly for a fast, transparent estimate.
           </div>
         </div>
       </div>
 
-      <!-- Right Column: Project Inquiry Form -->
+      <!-- Right Column: Smart Project Inquiry Form -->
       <div class="col-lg-7">
         <div class="glass-card p-4 p-md-5" style="border-color: var(--cyan-primary);">
           <div class="mb-4">
-            <span class="badge-pill-cyan mb-2">ONLINE FORM</span>
+            <span class="badge-pill-cyan mb-2">SMART PROJECT FORM</span>
             <h3 class="text-white fw-bold mb-1">Tell Us About Your Project</h3>
-            <p class="text-muted small">Fill in the details below and we will get back to you with a free consultation and project roadmap.</p>
+            <p class="text-muted small">Fill in the details below and we'll follow up with a free consultation, exact quote, and timeline.</p>
           </div>
 
-          <form action="{{ url_for('submit_inquiry') }}" method="POST">
-            <input type="hidden" name="source" value="Contact Page Form">
-
-            <div class="row g-3 mb-3">
-              <div class="col-md-6">
-                <label class="form-label-custom">Full Name *</label>
-                <input type="text" name="name" class="form-control form-control-custom" placeholder="e.g. Ramesh Patel" required>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label-custom">Phone / WhatsApp Number *</label>
-                <input type="tel" name="phone" class="form-control form-control-custom" placeholder="e.g. 9845012345" required>
-              </div>
-            </div>
-
-            <div class="row g-3 mb-3">
-              <div class="col-md-6">
-                <label class="form-label-custom">Email Address</label>
-                <input type="email" name="email" class="form-control form-control-custom" placeholder="name@business.com">
-              </div>
-              <div class="col-md-6">
-                <label class="form-label-custom">Service Needed</label>
-                <select name="service" id="serviceField" class="form-select form-select-custom">
-                  <option value="Starter Business Website (₹2,999)">Starter Business Website (₹2,999)</option>
-                  <option value="Growth / Pro Business Website (₹5,499)">Growth / Pro Business Website (₹5,499)</option>
-                  <option value="E-Commerce Online Store (₹9,999)">E-Commerce Online Store (₹9,999)</option>
-                  <option value="Custom Web Application (₹12,999+)">Custom Web Application (₹12,999+)</option>
-                  <option value="Website Redesign / Speed Boost">Website Redesign / Speed Boost</option>
-                  <option value="Other / General Inquiry">Other / General Inquiry</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label-custom">Estimated Budget Range</label>
-              <select name="budget" id="budgetField" class="form-select form-select-custom">
-                <option value="₹2,999">₹2,999 (Starter Package)</option>
-                <option value="₹5,499" selected>₹5,499 (Growth / Pro Package)</option>
-                <option value="₹9,999">₹9,999 (E-Commerce Store)</option>
-                <option value="₹12,999+">₹12,999+ (Custom Web Application)</option>
-              </select>
-            </div>
-
-            <div class="mb-4">
-              <label class="form-label-custom">Project Description &amp; Specific Features</label>
-              <textarea name="message" id="messageField" rows="4" class="form-control form-control-custom" placeholder="Please mention your business type, number of pages, any specific websites you like as reference, and required features (e.g. WhatsApp checkout, payment gateway, etc.)."></textarea>
-            </div>
-
-            <button type="submit" class="btn btn-gradient w-100 justify-content-center py-3 fs-6">
-              <i class="bi bi-send-fill me-1"></i> Send Project Inquiry
-            </button>
-            <div class="small text-muted text-center mt-3">
-              🔒 Your contact information is never shared. We reply promptly within 2 hours.
-            </div>
-          </form>
+          {% with form_source='Contact Page Smart Form', form_prefix='contact_inq', service_id='serviceField', budget_id='budgetField', message_id='messageField', message_rows=4, submit_label='Send Project Inquiry' %}
+            {% include '_inquiry_form.html' %}
+          {% endwith %}
         </div>
       </div>
 

@@ -1,3 +1,4 @@
+import html
 import os
 import smtplib
 from email.mime.multipart import MIMEMultipart
@@ -236,16 +237,22 @@ def send_inquiry_confirmation(inquiry, base_url):
         pass
 
     to_email = inquiry.get('email')
-    if not to_email:
-        return False, "No email provided by customer.", "none"
-
     customer_name = inquiry.get('name', 'Valued Client')
+    business_name = (inquiry.get('business_name') or '').strip()
+    required_features = (inquiry.get('required_features') or '').strip()
     inquiry_id = inquiry.get('id')
     service_name = inquiry.get('service') or 'Web Development Project'
+    budget_val = inquiry.get('budget', 'Flexible')
     resolved_base_url = get_base_url(base_url)
     track_url = f"{resolved_base_url}/track-inquiry?inquiry_id={inquiry_id}"
 
     subject = f"Inquiry Received #{inquiry_id}: {service_name} | AM Developers"
+
+    extra_plain = ""
+    if business_name:
+        extra_plain += f"- Business Name: {business_name}\n"
+    if required_features:
+        extra_plain += f"- Required Features: {required_features}\n"
 
     plain_text = f"""Hello {customer_name},
 
@@ -253,8 +260,8 @@ Thank you for contacting AM Developers!
 
 We have received your project inquiry:
 - Reference ID: #{inquiry_id}
-- Service: {service_name}
-- Budget: {inquiry.get('budget', 'Flexible')}
+{extra_plain}- Service: {service_name}
+- Budget: {budget_val}
 
 Our founders will review your requirements and respond within 2 hours.
 
@@ -266,11 +273,22 @@ AM Developers Team
 Calls/WhatsApp: +91 8971987220 / +91 7821964008
 """
 
+    extra_html = ""
+    if business_name:
+        extra_html += f"<div><strong>Business:</strong> {html.escape(business_name)}</div>\n        "
+    if required_features:
+        extra_html += f"<div><strong>Required Features:</strong> {html.escape(required_features)}</div>\n        "
+
+    safe_name = html.escape(customer_name)
+    safe_service = html.escape(service_name)
+    safe_budget = html.escape(str(budget_val))
+    safe_subject = html.escape(subject)
+
     html_content = f"""<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
-  <title>{subject}</title>
+  <title>{safe_subject}</title>
   <style>
     body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #070a14; color: #f8fafc; margin: 0; padding: 24px; }}
     .container {{ max-width: 600px; margin: 0 auto; background: #0a0f24; border: 1px solid rgba(0, 242, 254, 0.3); border-radius: 12px; overflow: hidden; }}
@@ -290,13 +308,13 @@ Calls/WhatsApp: +91 8971987220 / +91 7821964008
     <div class="body">
       <span class="badge">&#10003; INQUIRY RECEIVED</span>
       <h2 style="color: #fff; margin-top: 0;">We've Got Your Project Request!</h2>
-      <p>Hello <strong>{customer_name}</strong>,</p>
+      <p>Hello <strong>{safe_name}</strong>,</p>
       <p>Thank you for submitting your project inquiry to AM Developers. Our founders are reviewing your requirements and will reach out shortly.</p>
       
       <div class="card">
         <div><strong>Inquiry Reference:</strong> <span style="color: #00f2fe;">#{inquiry_id}</span></div>
-        <div><strong>Service:</strong> {service_name}</div>
-        <div><strong>Estimated Budget:</strong> {inquiry.get('budget', 'Flexible')}</div>
+        {extra_html}<div><strong>Service:</strong> {safe_service}</div>
+        <div><strong>Estimated Budget:</strong> {safe_budget}</div>
         <div><strong>Status:</strong> <span style="color: #10b981; font-weight: 600;">Received / Under Review</span></div>
       </div>
 

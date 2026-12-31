@@ -116,7 +116,7 @@
               <span class="text-muted small">&bull; Submitted {{ current_inquiry.created_at[:16] if current_inquiry.created_at else 'Recently' }}</span>
             </div>
             <h3 class="text-white fw-black mb-1">{{ current_inquiry.service or 'Custom Web Development' }}</h3>
-            <div class="text-muted small text-break">Client Name: <strong class="text-white">{{ current_inquiry.name }}</strong> | Phone: <strong class="text-white">{{ current_inquiry.phone }}</strong> {% if current_inquiry.email %}| Email: <strong class="text-cyan">{{ current_inquiry.email }}</strong>{% endif %}</div>
+            <div class="text-muted small text-break">Client Name: <strong class="text-white">{{ current_inquiry.name }}</strong>{% if current_inquiry.business_name %} | Business: <strong class="text-white">{{ current_inquiry.business_name }}</strong>{% endif %} | Phone: <strong class="text-white">{{ current_inquiry.phone }}</strong> {% if current_inquiry.email %}| Email: <strong class="text-cyan">{{ current_inquiry.email }}</strong>{% endif %}</div>
           </div>
           <div>
             {% if current_inquiry.status == 'New' %}
@@ -176,6 +176,13 @@
               <div class="text-muted small mb-1">Service &amp; Package</div>
               <div class="text-white fw-bold fs-6">{{ current_inquiry.service or 'Custom Web Development' }}</div>
               <div class="text-purple small fw-semibold mt-1">Estimated Budget: {{ current_inquiry.budget or 'Flexible' }}</div>
+              {% if current_inquiry.required_features %}
+              <div class="mt-2 d-flex flex-wrap gap-1">
+                {% for feat in current_inquiry.required_features.split(',') %}
+                  <span class="portfolio-tag">{{ feat.strip() }}</span>
+                {% endfor %}
+              </div>
+              {% endif %}
             </div>
           </div>
           <div class="col-md-6">
@@ -183,11 +190,11 @@
               <div class="text-muted small mb-1">Direct Founder Assistance</div>
               <div class="text-white fw-semibold small mb-2">Speak with our technical leads anytime:</div>
               <div class="d-flex flex-wrap gap-2">
-                <a href="https://wa.me/918971987220?text=Hi%20AM%20Developers,%20I'm%20tracking%20Inquiry%20%23{{ current_inquiry.id }}" target="_blank" class="btn btn-sm btn-whatsapp">
+                <a href="{{ whatsapp_url_for(phone_primary, whatsapp_default_message ~ ' (Inquiry Ref #' ~ current_inquiry.id ~ ')') }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-whatsapp" data-track-event="whatsapp_click" data-track-label="track_inquiry">
                   <i class="bi bi-whatsapp me-1"></i> WhatsApp
                 </a>
-                <a href="tel:8971987220" class="btn btn-sm btn-outline-glow">
-                  <i class="bi bi-telephone-fill me-1"></i> Call 8971987220
+                <a href="tel:{{ phone_primary }}" class="btn btn-sm btn-outline-glow" data-track-event="phone_click" data-track-label="track_inquiry">
+                  <i class="bi bi-telephone-fill me-1"></i> Call {{ phone_primary }}
                 </a>
               </div>
             </div>
@@ -303,7 +310,7 @@
           <a href="{{ url_for('contact') }}" class="btn btn-gradient">
             <i class="bi bi-pencil-square me-1"></i> Submit a New Inquiry
           </a>
-          <a href="https://wa.me/918971987220?text=Hello%20AM%20Developers,%20I'm%20trying%20to%20find%20my%20inquiry" target="_blank" class="btn btn-whatsapp">
+          <a href="{{ whatsapp_url_for(phone_primary, whatsapp_default_message) }}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" data-track-event="whatsapp_click" data-track-label="track_not_found">
             <i class="bi bi-whatsapp me-1"></i> Ask on WhatsApp
           </a>
         </div>

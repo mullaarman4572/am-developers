@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
-{% block title %}About Us | AM Developers - Modern Web Agency{% endblock %}
+{% block title %}About AM Developers | Website Developer in Maharashtra{% endblock %}
+{% block meta_description %}Learn how AM Developers delivers affordable, fast, custom business websites and e-commerce stores with direct founder communication across Maharashtra and India.{% endblock %}
 
 {% block content %}
 <!-- Page Header -->
@@ -126,10 +127,10 @@
               Full-stack developer specializing in Python, Flask architectures, database design, and mobile-first responsive frontend systems.
             </p>
             <div class="d-flex flex-wrap justify-content-center gap-2">
-              <a href="tel:8971987220" class="btn btn-sm btn-outline-glow">
-                <i class="bi bi-telephone-fill text-cyan me-1"></i> 8971987220
+              <a href="tel:{{ phone_primary }}" class="btn btn-sm btn-outline-glow" data-track-event="phone_click" data-track-label="about_line_1">
+                <i class="bi bi-telephone-fill text-cyan me-1"></i> {{ phone_primary }}
               </a>
-              <a href="https://wa.me/918971987220" target="_blank" class="btn btn-sm btn-whatsapp">
+              <a href="{{ whatsapp_primary_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-whatsapp" data-track-event="whatsapp_click" data-track-label="about_wa_1" aria-label="Chat on WhatsApp Line 1">
                 <i class="bi bi-whatsapp"></i>
               </a>
             </div>
@@ -146,10 +147,10 @@
               Specialist in client relations, requirement scoping, UI/UX aesthetics, and digital marketing conversion funnels.
             </p>
             <div class="d-flex flex-wrap justify-content-center gap-2">
-              <a href="tel:7821964008" class="btn btn-sm btn-outline-glow">
-                <i class="bi bi-telephone-fill text-purple me-1"></i> 7821964008
+              <a href="tel:{{ phone_secondary }}" class="btn btn-sm btn-outline-glow" data-track-event="phone_click" data-track-label="about_line_2">
+                <i class="bi bi-telephone-fill text-purple me-1"></i> {{ phone_secondary }}
               </a>
-              <a href="https://wa.me/917821964008" target="_blank" class="btn btn-sm btn-whatsapp">
+              <a href="{{ whatsapp_secondary_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-whatsapp" data-track-event="whatsapp_click" data-track-label="about_wa_2" aria-label="Chat on WhatsApp Line 2">
                 <i class="bi bi-whatsapp"></i>
               </a>
             </div>
